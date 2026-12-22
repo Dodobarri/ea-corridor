@@ -1,17 +1,18 @@
-import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
-export const getRouter = () => {
-  // One client per request: a module-level QueryClient leaks cached data between SSR requests.
-  const queryClient = new QueryClient();
+export const getRouter = async () => {
+  // The server-only dynamic import keeps node:async_hooks out of the client bundle.
+  // TanStack Start awaits this factory on both server and client.
+  const nonce = import.meta.env.SSR
+    ? (await import("./lib/server-request-context")).getRequestNonce()
+    : undefined;
 
   const router = createRouter({
     routeTree,
-    context: { queryClient },
     scrollRestoration: true,
-    // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
+    ...(nonce ? { ssr: { nonce } } : {}),
   });
 
   return router;

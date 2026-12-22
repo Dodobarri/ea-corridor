@@ -1,6 +1,8 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
+import { describeError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { ERROR_CONTENT_SECURITY_POLICY } from "./lib/securityHeaders";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -9,10 +11,19 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
     if (error != null && typeof error === "object" && "statusCode" in error) {
       throw error;
     }
-    console.error(error);
+    console.error(
+      JSON.stringify({
+        level: "error",
+        event: "request_middleware_error",
+        error: describeError(error),
+      }),
+    );
     return new Response(renderErrorPage(), {
       status: 500,
-      headers: { "content-type": "text/html; charset=utf-8" },
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": ERROR_CONTENT_SECURITY_POLICY,
+      },
     });
   }
 });

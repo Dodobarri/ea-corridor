@@ -1,0 +1,602 @@
+{
+  "package": "EA-Corridor evidence/provenance review — pre-implementation snapshot",
+  "positioning": "Independent ontology-inspired prototype; no vendor affiliation, endorsement, or proprietary assets; public/unclassified sources only",
+  "status_label": "Frozen illustrative case · AI-assisted corpus · not operational, predictive, or validated",
+  "review_provenance_caveat": {
+    "statement": "All source/provenance reviews referenced in this package were performed by AI coding agents using web/tools. No human or domain-expert validation has occurred.",
+    "verified_definition": "'Verified' means only the defined AI-assisted source-inspection outcome: the cited source was inspected by an AI agent and a precise/narrowed claim was supported. It does not mean the original corpus title was verified verbatim, and it does not mean a human validated the claim.",
+    "replication_definition": "'Main-replicated' / 'independent replication' means a separate AI-assisted main-review agent pass re-checked the item. It is not human replication and not domain-expert confirmation.",
+    "wording_correction_note": "At the earlier reviews, wording corrections were recommendations. The earlier three corrections and all 13 completion-pass corrections are now approved and applied; sig-083 also has an approved URL-only replacement with its historical caveat preserved. See implementation_note.completion_pass_review.approval_addendum. corpus_claim fields remain the original review inputs.",
+    "enum_definitions": {
+      "claim_outcome": "supported_as_stated | supported_with_wording_correction (recommendation at review time; see implementation_note for corrections now applied) | blocked_unverified (review-time outcome)",
+      "independent_replication": "main_replicated_2026-12-21 = re-confirmed by separate main AI review agent pass (AI-assisted, not human) | session_reported_main_access_blocked = inspected by this AI session only; main AI agent automated access blocked | session_reported_not_spot_checked = inspected by this AI session only; not spot-checked | main_review_confirmed_404_and_narrowed_support_2026-12-21 = 404 and narrowed support confirmed by main AI review agent pass",
+      "demo_role": "core_demo_cut | optional_appendix_session_reported | eligible_not_in_core_cut | excluded"
+    }
+  },
+  "generated_utc": "2026-12-21",
+  "revised_utc": "2026-12-21",
+  "revision_note": "Rev 2: added main-checkout compatibility notes (reported by the main AI review agent), independent-replication status per row, original-claim outcome categories, and revised demo cut (5 main-replicated core signals; sig-069/sig-073 optional session-reported appendix; sig-079 excluded). Main-review findings are attributed to the main AI review agent pass and are not claimed as this session's own retrievals. Rev 3: added explicit review-provenance caveat (all reviews AI-agent performed; no human/domain-expert validation; 'main-replicated' = separate AI-assisted main-review agent pass, not human replication; 'verified' = defined AI-assisted source-inspection outcome only); label_required changed to 'AI-assisted reviewed slice only'; main-review objects attributed to the main AI review agent pass. Counts, URLs, claim outcomes, replication statuses, core five IDs, and main-compatibility facts unchanged. Rev 4: added completion_pass_review with the subsequent 80-signal outcomes and combined 92-signal coverage; earlier counts remain historical and the 13 new corrections remain proposals. Rev 5: recorded user approval and application of all 13 completion-pass titles and sig-083 URL-only replacement, plus the implemented null/unevaluated allocation observation schema.",
+  "corpus": {
+    "file": "src/data/caseData.json",
+    "signals_total": 92,
+    "frozen_as_of": "2026-01-29",
+    "baseline_worktree_commit": "1932e6f",
+    "signal_id_scheme_baseline": "HISTORICAL to commit 1932e6f: sig-NNN = 0-based position in caseData.json signals[] (signalId() in src/data/backtest.ts); position-dependent",
+    "signal_id_scheme_main": "Main checkout (reported by the main AI review agent, 2026-12-21): explicit sequential IDs sig-000…sig-091 stored in caseData.json; signalId(s) returns s.id; signalById performs explicit-ID lookup"
+  },
+  "main_compatibility": {
+    "main_checkout": "/home/dodo/Projects/case-signal-compass",
+    "reported_by": "main AI review agent (separate AI-assisted pass; not human)",
+    "reported_date_utc": "2026-12-21",
+    "run_by_this_session": false,
+    "compatibility_check": "PRE-IMPLEMENTATION (2026-12-21): Comparison of all 92 main signals against this reviewed baseline found zero differences after excluding the added id field; every URL in this verified subset matches the corresponding main signal ID. This session's retrieval evidence (URLs, retrieval dates, supported claims) remains portable to main. Current corrections and data removals are recorded in implementation_note; this zero-diff statement is historical.",
+    "main_scenario_wiring": "PRE-IMPLEMENTATION (2026-12-21): Main scenarios.ts (reported by the main AI review agent): hardcoded illustrative currentValue 100 and 18125 with lastUpdated dates; tightening status 'approaching' with statusSince 2026-01-29; decideBy/owner/leadTime fields remain null. Baseline (1932e6f) had all currentValue null and all statuses dormant. Main wiring is analyst construction (source-backed 18,125 t set against analyst-derived 24,150 t threshold), not sourced telemetry; label as illustrative. CURRENT STATE: populated overrides and approaching status were reverted; see implementation_note.scenario_current_state.",
+    "reviewer_type": "AI-assisted main-review agent pass — not human replication or domain confirmation"
+  },
+  "review": {
+    "slice": "Quota Compliance Risk KPI family (15 signals); 12 selected for direct source review",
+    "retrieval_date_utc": "2026-12-21",
+    "method": "Direct HTTPS GET of each cited URL; HTML read as extracted text; claims matched element-by-element; one dead URL followed up via web search (recorded, not counted as verification). No blocked URL retried through mirrors, archives, caches, or proxies. All inspections performed by an AI coding agent using web/tools; no human or domain-expert validation has occurred.",
+    "verified_meaning": "11 cited sources inspected with narrowed claims supported by an AI coding agent — NOT a claim that all 11 original corpus titles were verified verbatim, and NOT human/domain-expert validation. 'Verified' is the defined AI-assisted source-inspection outcome only.",
+    "counts": {
+      "reviewed": 12,
+      "verified": 11,
+      "supported_as_stated": 8,
+      "supported_with_wording_correction": 3,
+      "rejected": 0,
+      "blocked_unverified": 1
+    },
+    "replication_counts": {
+      "main_replicated_verified": 5,
+      "main_replicated_blocked_404_confirmed": 1,
+      "session_reported_main_access_blocked": 2,
+      "session_reported_not_spot_checked": 4
+    },
+    "not_reviewed": "HISTORICAL to the earlier 12-signal review: 80 of 92 signals were then unreviewed. See implementation_note.completion_pass_review for the subsequent 80-signal review and current combined coverage."
+  },
+  "independent_review": {
+    "reported_by": "main AI review agent (separate AI-assisted pass; not human)",
+    "reported_date_utc": "2026-12-21",
+    "run_by_this_session": false,
+    "spot_checks_confirmed": [
+      "sig-003",
+      "sig-043",
+      "sig-050",
+      "sig-055",
+      "sig-091"
+    ],
+    "blocked_url_confirmed": "AT REVIEW TIME (2026-12-21): sig-079 cited URL returns HTTP 404; corrected Agence Ecofin URL opens and supports only 'resumption announced' with implementation uncertain, not confirmed resumption at scale The corrected URL/title have since been applied; sig-079 remains outside the core demo.",
+    "not_replicated_access_blocked": [
+      "sig-069",
+      "sig-073"
+    ],
+    "not_replicated_note": "The main AI review agent's automated connector could not read MINING.COM sig-069 or sig-073 (automated access blocked). These remain session-reported inspections; original evidence retained; no retry attempted; not claimed as main-reviewer-confirmed.",
+    "not_spot_checked": [
+      "sig-017",
+      "sig-027",
+      "sig-049",
+      "sig-063"
+    ],
+    "reviewer_type": "AI-assisted main-review agent pass — 'main-replicated' means this AI pass re-checked the item, not human replication or domain confirmation"
+  },
+  "verified_signals": [
+    {
+      "signal_id": "sig-003",
+      "corpus_claim": "DRC ARECOMS suspends all cobalt exports for four months",
+      "corpus_date": "2025-02-22",
+      "claim_outcome": "supported_as_stated",
+      "source": {
+        "publisher": "International Energy Agency (IEA Policies Database)",
+        "url": "https://www.iea.org/policies/28969-temporary-suspension-of-cobalt-export-from-the-democratic-republic-of-congo",
+        "retrieval_date_utc": "2026-12-21",
+        "http_status": 200,
+        "inspected": true
+      },
+      "source_fact": "IEA page states ARECOMS imposed Decision No. 001/ARECOMS/2025 on 22 February 2025 suspending DRC cobalt exports (industrial, semi-industrial, artisanal), in force until 21 June 2025",
+      "supported_claim": "On 2025-02-22 ARECOMS suspended all DRC cobalt exports, initially until 2025-06-21 (~4 months)",
+      "ai_analyst_classification": {
+        "family": "Political",
+        "kpi_impacted": "Quota Compliance Risk",
+        "direction": "Risk-up",
+        "confidence": "High",
+        "note": "classification fields are analyst-assigned, not source facts"
+      },
+      "independent_replication": "main_replicated_2026-12-21",
+      "caveats": [
+        "IEA page is a living document; retrieved text also describes later extensions added after the signal date",
+        "'four months' is approximate (22 Feb - 21 Jun)"
+      ],
+      "demo_role": "core_demo_cut"
+    },
+    {
+      "signal_id": "sig-017",
+      "corpus_claim": "Glencore stockpiles DRC cobalt in-country during ban despite 44% surge",
+      "corpus_date": "2025-04-30",
+      "claim_outcome": "supported_as_stated",
+      "source": {
+        "publisher": "Glencore plc — First Quarter Production Report 2025 (dated 30 April 2025)",
+        "url": "https://www.glencore.com/media-and-insights/news/first-quarter-production-report-2025",
+        "retrieval_date_utc": "2026-12-21",
+        "http_status": 200,
+        "inspected": true
+      },
+      "source_fact": "Own-sourced cobalt production 9,500 t, +2,900 t (44%) vs Q1 2024; footnote: 'A ban on DRC cobalt exports is currently in place. Cobalt produced at KCC and Mutanda is being stored in country, and will be sold in due course.'",
+      "supported_claim": "Glencore's Q1 2025 report (30 Apr 2025) shows +44% own-sourced cobalt YoY and states KCC/Mutanda cobalt is being stored in-country during the export ban",
+      "ai_analyst_classification": {
+        "family": "Political",
+        "kpi_impacted": "Quota Compliance Risk",
+        "direction": "Risk-up",
+        "confidence": "High",
+        "note": "'stockpiles' is a paraphrase of 'stored in country'"
+      },
+      "independent_replication": "session_reported_not_spot_checked",
+      "caveats": [
+        "Company self-report"
+      ],
+      "demo_role": "eligible_not_in_core_cut"
+    },
+    {
+      "signal_id": "sig-027",
+      "corpus_claim": "ARECOMS extends DRC cobalt export ban by three additional months",
+      "corpus_date": "2025-06-21",
+      "claim_outcome": "supported_as_stated",
+      "source": {
+        "publisher": "Actualite.cd (published 21/06/2025 19:47)",
+        "url": "https://actualite.cd/2025/06/21/rdc-kinshasa-prolonge-de-trois-mois-la-suspension-des-exportations-de-cobalt-face-des",
+        "retrieval_date_utc": "2026-12-21",
+        "http_status": 200,
+        "inspected": true
+      },
+      "source_fact": "ARECOMS announced prolongation of the temporary cobalt export suspension for three months from 21 June 2025, citing high market stocks, following the initial suspension of 22 February 2025",
+      "supported_claim": "On 2025-06-21 ARECOMS extended the DRC cobalt export suspension by three months from that date",
+      "ai_analyst_classification": {
+        "family": "Political",
+        "kpi_impacted": "Quota Compliance Risk",
+        "direction": "Risk-up",
+        "confidence": "Medium",
+        "note": "analyst-assigned"
+      },
+      "independent_replication": "session_reported_not_spot_checked",
+      "caveats": [
+        "Single national outlet; French-language original; no decision number in article"
+      ],
+      "demo_role": "eligible_not_in_core_cut"
+    },
+    {
+      "signal_id": "sig-043",
+      "corpus_claim": "DRC ARECOMS replaces cobalt export ban with 96,600-tonne annual quota",
+      "corpus_date": "2025-09-20",
+      "claim_outcome": "supported_with_wording_correction",
+      "wording_correction": "'replaces ban' → the decision extended the ban to 15 Oct 2025 and introduced quotas from 16 Oct 2025; 96,600 t is the 2026 total (87,000 base + 9,600 strategic), 2027 same subject to quarterly adjustments",
+      "source": {
+        "publisher": "International Energy Agency (IEA Policies Database) — Decision No. 004/ARECOMS/2025",
+        "url": "https://www.iea.org/policies/29138-drc-arecoms-decision-no-0042025-cobalt-quota-system",
+        "retrieval_date_utc": "2026-12-21",
+        "http_status": 200,
+        "inspected": true
+      },
+      "source_fact": "On 20 September 2025 ARECOMS issued Decision n°004/ARECOMS/2025 extending the suspension to 15 October 2025; from 16 October 2025 a quota system applies: Oct 3,625 t, Nov 7,250 t, Dec 7,250 t; 2026 total 96,600 t (87,000 base at 7,250 t/month + 9,600 strategic at ARECOMS' discretion); 2027 same subject to quarterly adjustments; pro-rata on 2022-2024 exports",
+      "supported_claim": "Decision n°004/ARECOMS/2025 (20 Sep 2025) extended the suspension to 15 Oct 2025 and introduced a quota-based export system from 16 Oct 2025 with a 96,600 t total for 2026 (incl. 9,600 t strategic reserve); Q4-2025 monthly allocations sum to 18,125 t; 2027 same subject to quarterly adjustments",
+      "ai_analyst_classification": {
+        "family": "Political",
+        "kpi_impacted": "Quota Compliance Risk",
+        "direction": "Risk-up",
+        "confidence": "High",
+        "note": "classification fields are analyst-assigned, not source facts"
+      },
+      "independent_replication": "main_replicated_2026-12-21",
+      "caveats": [
+        "Actualite.cd (sig-063 source) dates entry into force 21 Sep vs IEA 20 Sep — one-day discrepancy between sources"
+      ],
+      "demo_role": "core_demo_cut",
+      "implementation_status": "Approved wording correction applied in the current EA-Corridor corpus; corpus_claim above is the original review input."
+    },
+    {
+      "signal_id": "sig-049",
+      "corpus_claim": "ARECOMS warns miners of quota revocation for shortfalls or violations",
+      "corpus_date": "2025-10-11",
+      "claim_outcome": "supported_as_stated",
+      "source": {
+        "publisher": "MINING.COM (published October 11, 2025 10:33 am)",
+        "url": "https://www.mining.com/web/congo-to-revoke-cobalt-quotas-for-companies-that-fail-to-export-full-volume/",
+        "retrieval_date_utc": "2026-12-21",
+        "http_status": 200,
+        "inspected": true
+      },
+      "source_fact": "DRC will revoke cobalt export quotas from companies that fail to export allocated volumes, breach environmental or tax rules, or transfer quotas to third parties, per a regulator statement on Saturday (11 Oct 2025); rules effective 16 Oct; revocation also for processing third-party/artisanal cobalt except EGC/STL",
+      "supported_claim": "On 2025-10-11 the DRC regulator stated quotas would be revoked for failure to export allocated volumes, rule breaches, or third-party transfers",
+      "ai_analyst_classification": {
+        "family": "Political",
+        "kpi_impacted": "Quota Compliance Risk",
+        "direction": "Risk-up",
+        "confidence": "Medium",
+        "note": "analyst-assigned"
+      },
+      "independent_replication": "session_reported_not_spot_checked",
+      "caveats": [
+        "Secondary reporting of regulator statement; original ARECOMS communiqué not inspected"
+      ],
+      "demo_role": "eligible_not_in_core_cut"
+    },
+    {
+      "signal_id": "sig-050",
+      "corpus_claim": "ARECOMS allocates Q4 2025 cobalt quotas to 21 operators",
+      "corpus_date": "2025-10-13",
+      "claim_outcome": "supported_as_stated",
+      "source": {
+        "publisher": "bankable.africa (published 13 October 2025 16:39; updated 16 October 2025)",
+        "url": "https://bankable.africa/en/mining/1310-1826-in-drc-cobalt-quota-shake-up-cmoc-wins-the-largest-share-and-a-major-headache",
+        "retrieval_date_utc": "2026-12-21",
+        "http_status": 200,
+        "inspected": true
+      },
+      "source_fact": "ARECOMS Board-approved quotas allocate Q4-2025 export volumes to 21 companies; CMOC 6,500 t (Kisanfu 4,250 + TFM 2,250), Glencore 3,925 t (KCC 2,775 + Mutanda 1,150), EGC 1,175 t, STL 300 t; pro-rata on 2022-2024 historical exports",
+      "supported_claim": "Q4-2025 cobalt export quotas were allocated to 21 companies, with per-company tonnages as listed",
+      "ai_analyst_classification": {
+        "family": "Political",
+        "kpi_impacted": "Quota Compliance Risk",
+        "direction": "Risk-up",
+        "confidence": "Medium",
+        "note": "'operators' vs source 'companies'; analyst-assigned"
+      },
+      "independent_replication": "main_replicated_2026-12-21",
+      "caveats": [
+        "Secondary outlet; article updated after first publication",
+        "Cross-checks: CMOC 6,500/18,125 ≈ 36% and Glencore 3,925/18,125 ≈ 22% match other inspected sources"
+      ],
+      "demo_role": "core_demo_cut"
+    },
+    {
+      "signal_id": "sig-055",
+      "corpus_claim": "Glencore discloses 22% DRC cobalt quota share and pivots to copper",
+      "corpus_date": "2025-10-29",
+      "claim_outcome": "supported_with_wording_correction",
+      "wording_correction": "'pivots to copper' → source says copper 'prioritised over cobalt, where it makes sense' (conditional, not a pivot)",
+      "source": {
+        "publisher": "Glencore plc — Third Quarter 2025 Production Report (dated 29 October 2025)",
+        "url": "https://www.glencore.com/media-and-insights/news/third-quarter-2025-production-report",
+        "retrieval_date_utc": "2026-12-21",
+        "http_status": 200,
+        "inspected": true
+      },
+      "source_fact": "DRC cobalt update: total quotas 87,000 t/yr for 2026 and 2027 + 18,125 t for remainder of 2025 + 9,600 t/yr strategic quota; table shows Glencore allocation 4.0/18.8/18.8 kt vs quota 18.1/87.0/87.0 kt = 'Glencore percentage 22%'; 'copper production in the DRC will be prioritised over cobalt, where it makes sense'",
+      "supported_claim": "Glencore's Q3 2025 report (29 Oct 2025) discloses a 22% share of DRC cobalt export quotas and states copper will be prioritised over cobalt where it makes sense (conditional)",
+      "ai_analyst_classification": {
+        "family": "Political",
+        "kpi_impacted": "Quota Compliance Risk",
+        "direction": "Risk-up",
+        "confidence": "High",
+        "note": "classification fields are analyst-assigned, not source facts"
+      },
+      "independent_replication": "main_replicated_2026-12-21",
+      "caveats": [
+        "Company self-report; 22% is Glencore's own rounding (4.0/18.1 kt)"
+      ],
+      "demo_role": "core_demo_cut",
+      "implementation_status": "Approved wording correction applied in the current EA-Corridor corpus; corpus_claim above is the original review input."
+    },
+    {
+      "signal_id": "sig-063",
+      "corpus_claim": "DRC Mines Minister defends cobalt export freeze as market-control policy",
+      "corpus_date": "2025-11-28",
+      "claim_outcome": "supported_as_stated",
+      "source": {
+        "publisher": "Actualite.cd (published 28/11/2025 10:20)",
+        "url": "https://actualite.cd/2025/11/28/la-rdc-annonce-la-reprise-imminente-des-exportations-du-cobalt-mais-martele-en-ce-qui",
+        "retrieval_date_utc": "2026-12-21",
+        "http_status": 200,
+        "inspected": true
+      },
+      "source_fact": "Mines Minister Louis Watum Kabamba, at a 27 Nov 2025 press briefing, defended the suspension ('ça nous permet de contrôler le marché'), announced imminent resumption, and restated the quota schedule (18,125 t for 16 Oct-31 Dec 2025; 96,600 t cap for 2026 = 87,000 + 9,600 strategic)",
+      "supported_claim": "On 2025-11-28 the Mines Minister publicly defended the export freeze as a market-control policy and announced imminent resumption",
+      "ai_analyst_classification": {
+        "family": "Political",
+        "kpi_impacted": "Quota Compliance Risk",
+        "direction": "Risk-up",
+        "confidence": "Medium",
+        "note": "source also contains resumption announcement (Risk-down-leaning) while corpus tags Risk-up"
+      },
+      "independent_replication": "session_reported_not_spot_checked",
+      "caveats": [
+        "Minister's price figures are his statements, not independently verified",
+        "Political communication; single outlet"
+      ],
+      "demo_role": "eligible_not_in_core_cut"
+    },
+    {
+      "signal_id": "sig-069",
+      "corpus_claim": "DRC mandates 48-hour 10% royalty prepayment and export certificates",
+      "corpus_date": "2025-12-07",
+      "claim_outcome": "supported_as_stated",
+      "source": {
+        "publisher": "MINING.COM (published December 7, 2025 9:24 am)",
+        "url": "https://www.mining.com/web/congo-sets-new-export-conditions-to-keep-tight-grip-on-cobalt/",
+        "retrieval_date_utc": "2026-12-21",
+        "http_status": 200,
+        "inspected": true,
+        "inspection_note": "Session-reported inspection only; the main AI review agent's automated connector was blocked by MINING.COM — not independently replicated; no retry attempted"
+      },
+      "source_fact": "Joint mines/finance ministries circular dated 26 November requires 10% royalty prepayment on allocated quotas within 48 hours of filing declarations, a 'liberatory receipt' before customs clearance, and an ARECOMS Quota Verification Certificate (AVQ) with joint sampling/weighing/sealing; effective immediately; restates 18,125 t Q4-2025 and 96,600 t/yr from 2026",
+      "supported_claim": "A circular dated 2025-11-26 (reported 2025-12-07) mandates 10% royalty prepayment within 48 hours plus export certificates (AVQ) for DRC cobalt exports",
+      "ai_analyst_classification": {
+        "family": "Political",
+        "kpi_impacted": "Quota Compliance Risk",
+        "direction": "Risk-up",
+        "confidence": "Medium",
+        "note": "analyst-assigned"
+      },
+      "independent_replication": "session_reported_main_access_blocked",
+      "caveats": [
+        "Circular itself not inspected; secondary reporting",
+        "Single-session inspection; not independently replicated (main AI review agent automated access blocked)"
+      ],
+      "demo_role": "optional_appendix_session_reported"
+    },
+    {
+      "signal_id": "sig-073",
+      "corpus_claim": "ARECOMS lets miners retain unused 2025 cobalt quotas amid delays",
+      "corpus_date": "2025-12-11",
+      "claim_outcome": "supported_as_stated",
+      "source": {
+        "publisher": "MINING.COM (published December 11, 2025 9:37 am)",
+        "url": "https://www.mining.com/web/congo-to-let-cobalt-miners-keep-2025-quotas-after-exports-delay/",
+        "retrieval_date_utc": "2026-12-21",
+        "http_status": 200,
+        "inspected": true,
+        "inspection_note": "Session-reported inspection only; the main AI review agent's automated connector was blocked by MINING.COM — not independently replicated; no retry attempted"
+      },
+      "source_fact": "Miners allowed to keep allotted 2025 export quotas because delays in new procedures prevented shipments; ARECOMS guaranteed in an emailed response (Thursday) that companies keep the right to ship volumes allotted through Dec 31, indicating volumes could transfer into 2026; pilot group testing export process",
+      "supported_claim": "On 2025-12-11 ARECOMS indicated miners could retain unused 2025 quotas (potentially into 2026) amid implementation delays",
+      "ai_analyst_classification": {
+        "family": "Political",
+        "kpi_impacted": "Quota Compliance Risk",
+        "direction": "Risk-down",
+        "confidence": "Medium",
+        "note": "analyst-assigned"
+      },
+      "independent_replication": "session_reported_main_access_blocked",
+      "caveats": [
+        "Procedural tolerance, reversible at ARECOMS' discretion; secondary reporting",
+        "Single-session inspection; not independently replicated (main AI review agent automated access blocked)"
+      ],
+      "demo_role": "optional_appendix_session_reported"
+    },
+    {
+      "signal_id": "sig-091",
+      "corpus_claim": "Glencore reports zero Q4 DRC cobalt exports and pulls 2026 guidance",
+      "corpus_date": "2026-01-29",
+      "claim_outcome": "supported_with_wording_correction",
+      "wording_correction": "'pulls 2026 guidance' → report shows FY2026 cobalt guidance as 'n/a' / not reliably provideable; formal withdrawal of previously issued guidance not established from inspected reports",
+      "source": {
+        "publisher": "Glencore plc — Full Year 2025 Production Report (dated 29 January 2026)",
+        "url": "https://www.glencore.com/media-and-insights/news/full-year-2025-production-report",
+        "retrieval_date_utc": "2026-12-21",
+        "http_status": 200,
+        "inspected": true
+      },
+      "source_fact": "'KCC and Mutanda did not export any cobalt in Q4 2025, with their 2025 quotas therefore available for use up to 31 March 2026'; FY2026 cobalt guidance shown as 'n/a' with footnote 'too much uncertainty to provide reliable 2026 FY cobalt production guidance'; quota system applies 'until at least the end of 2027'",
+      "supported_claim": "Glencore's FY2025 report (29 Jan 2026) states KCC and Mutanda exported zero cobalt in Q4 2025 and shows FY2026 cobalt production guidance as n/a due to uncertainty",
+      "ai_analyst_classification": {
+        "family": "Political",
+        "kpi_impacted": "Quota Compliance Risk",
+        "direction": "Risk-up",
+        "confidence": "High",
+        "note": "classification fields are analyst-assigned, not source facts"
+      },
+      "independent_replication": "main_replicated_2026-12-21",
+      "caveats": [
+        "Company self-report",
+        "Zero exports may reflect procedure delays (cf. sig-073 source) as much as quota denial"
+      ],
+      "demo_role": "core_demo_cut",
+      "implementation_status": "Approved wording correction applied in the current EA-Corridor corpus; corpus_claim above is the original review input."
+    }
+  ],
+  "excluded_from_verified": [
+    {
+      "signal_id": "sig-079",
+      "corpus_claim": "DRC resumes cobalt exports after ten-month suspension under quota system",
+      "corpus_date": "2025-12-24",
+      "claim_outcome": "blocked_unverified",
+      "cited_url": "https://www.agenceecofin.com/actualites/2412-134528-rdc-reprise-annoncee-des-exportations-de-cobalt-sur-fond-d",
+      "status": "blocked_unverified",
+      "independent_replication": "main_review_confirmed_404_and_narrowed_support_2026-12-21",
+      "reason": "Cited URL returns HTTP 404 (truncated slug) as of 2026-12-21 — confirmed by this AI session and the main AI review agent pass. A corrected URL was located via web search and inspected (article created 24 Dec 2025; main review independently confirmed it opens): it supports only a narrowed claim — resumption *announced* by the finance minister on 23 Dec 2025 after ~10 months, with implementation uncertain — and Glencore's inspected FY2025 report states KCC/Mutanda exported zero cobalt in Q4 2025. Not counted as verified; do not paraphrase as fact; excluded from core demo. Re-cite with the corrected URL and narrowed wording before any use. CURRENT IMPLEMENTATION: corrected URL/title are now applied; see current_implementation and implementation_note. It remains outside the core demo.",
+      "current_implementation": {
+        "status": "corrected_but_outside_core_demo",
+        "current_title": "DRC announces cobalt export resumption amid uncertainty over implementation",
+        "current_url": "https://www.agenceecofin.com/actualites/2412-134528-rdc-reprise-annoncee-des-exportations-de-cobalt-sur-fond-d-incertitudes-et-de-questions",
+        "note": "The original cited_url and blocked_unverified outcome above are historical review evidence. The corrected URL/title are now applied; implementation remains uncertain, so sig-079 is not in the core five."
+      }
+    }
+  ],
+  "recommended_demo_subset": {
+    "core_demo_cut": [
+      "sig-003",
+      "sig-043",
+      "sig-050",
+      "sig-055",
+      "sig-091"
+    ],
+    "core_rationale": "The five main-replicated signals (re-confirmed by the separate main AI review agent pass on 2026-12-21 (AI-assisted replication, not human)), telling the quota story end-to-end: suspension (sig-003) -> quota regime and caps (sig-043, with wording correction) -> Q4 allocations (sig-050) -> producer quota share and conditional copper prioritisation (sig-055, with wording correction) -> zero Q4 exports and guidance gap (sig-091, with wording correction).",
+    "optional_appendix_session_reported": [
+      "sig-069",
+      "sig-073"
+    ],
+    "appendix_rationale": "Session-reported inspections of MINING.COM articles that the main AI review agent pass could not replicate (automated access blocked). Usable only as clearly-labeled optional appendix evidence, not as independently confirmed facts.",
+    "excluded": [
+      "sig-079"
+    ],
+    "demo_role_field_semantics": "Historical review roles: core_demo_cut = recommended core five; optional_appendix_session_reported = optional appendix only (not independently replicated); eligible_not_in_core_cut = reviewed and demo-eligible but not core; excluded = excluded at review. For current sig-079 corrected-but-still-excluded status, see implementation_note.",
+    "label_required": "Frozen illustrative case · AI-assisted corpus · AI-assisted reviewed slice only · not operational, predictive, or validated"
+  },
+  "disclaimer": "All source/provenance reviews referenced in this package were performed by AI coding agents using web/tools; no human or domain-expert validation has occurred. Main-replicated/independent replication means a separate AI-assisted main-review agent pass, not human replication or domain confirmation. Verified means only the defined AI-assisted source-inspection outcome; it does not mean the original title was verified verbatim or human-validated. THIS FILE preserves the earlier 12-signal evidence: 11 inspections with narrowed claims (8 as stated +3 correction outcomes), 1 blocked, and 80 then unreviewed; those coverage statements are historical. CURRENT COMPLETION-PASS COVERAGE: the separate single-session 80-signal report adds 65 inspections (52 as stated +13 correction outcomes) and 15 blocked. Combined, all 92 signals have recorded AI-assisted outcomes: 76 inspections (60 as stated +16 correction outcomes), 16 blocked at review time, 0 rejected. This is not blanket verification. All 16 correction outcomes are now applied, including all 13 newer titles. sig-079 and sig-083 have approved corrected URLs; sig-083 changed URL only and retains its historical blocked/partial-corroboration outcome, leaving 14 historical blocked outcomes access-limited. The new 80 rows are not independently replicated. See implementation_note.completion_pass_review and cv-mvp-output/02-remaining-80-review.md. The allocation observation schema is implemented with null active evidence, not_evaluated readout, dormant scenarios, no legacy allocation progress bar, and no automatic actions; the former 24,150 t value is historical only. AI output is not verified evidence; classifications, KPI statuses, thresholds, price series, generalization, and forecasting performance remain unvalidated. sig-069/sig-073 remain session-reported and not independently replicated. User validation is planned; no sessions or results exist.",
+  "implementation_note": {
+    "status": "CURRENT IMPLEMENTATION NOTE — supersedes pre-implementation state statements in this file",
+    "changelog": "cv-mvp-output/04/implementation-changelog.md",
+    "current_product": "EA-Corridor",
+    "current_attribution": "Edoardo Barca, from CORRIDOR Project",
+    "review_evidence_date_utc": "2026-12-21",
+    "historical_review_counts_preserved": true,
+    "applied_corrections": [
+      "sig-043",
+      "sig-055",
+      "sig-091",
+      "sig-079"
+    ],
+    "wording_corrections_now_applied": "Approved corrections for sig-043, sig-055, sig-079, and sig-091 are applied in src/data/caseData.json and synchronized to presentation/demoSignals.json where applicable. corpus_claim and wording_correction fields below preserve the original review inputs and recommendations.",
+    "sig_079_current_status": "Corrected title and Agence Ecofin URL are applied. The current wording says resumption was announced amid implementation uncertainty; sig-079 remains outside the five-signal core demo.",
+    "scenario_current_state": "The active quarterly-allocation trigger has null operator/threshold/unit/window and an allocationObservation whose expected/observed sides use announced_allocation and DRC_total with null periods, values, sources, strategic reserve, tolerance, and lastUpdated. Evaluation returns not_evaluated; readout is \"Not set — allocation evidence incomplete\"; no legacy allocation progress bar or automatic action exists. Scenarios remain dormant and owner/leadTime/reversible/decideBy fields remain null. Other thresholds (80, 2 quarters, 7 days) are unchanged. The former 24,150 t value is historical documentation only. See cv-mvp-output/04/threshold-recalibration-proposal.md implementation addendum.",
+    "monthly_prices_current_state": "The unused monthly prices index was removed from caseData.json and its unused export/interface from caseData.ts. The separate five-point retrospective priceSeries in backtest.ts remains.",
+    "main_compatibility_statement_status": "PRE-IMPLEMENTATION: the zero-diff comparison and populated scenario wiring describe the 2026-12-21 review state. They are historical evidence, not the current EA-Corridor state; this note and the changelog supersede them.",
+    "core_demo_cut": [
+      "sig-003",
+      "sig-043",
+      "sig-050",
+      "sig-055",
+      "sig-091"
+    ],
+    "optional_appendix_session_reported": [
+      "sig-069",
+      "sig-073"
+    ],
+    "validation": "PLANNED — no participants, sessions, quotes, metrics, or outcomes exist",
+    "completion_pass_review": {
+      "report": "cv-mvp-output/02-remaining-80-review.md",
+      "review_date_utc": "2026-12-21",
+      "reviewer_type": "single AI coding-agent session using direct HTTPS retrieval and ordinary web search; no human/domain-expert validation and no independent replication of the new 80 rows",
+      "new_80_counts": {
+        "reviewed": 80,
+        "inspected_with_narrowed_claim": 65,
+        "supported_as_stated": 52,
+        "wording_correction_proposals": 13,
+        "rejected": 0,
+        "blocked_unverified": 15
+      },
+      "combined_92_counts": {
+        "recorded_ai_assisted_outcomes": 92,
+        "inspected_with_narrowed_claim": 76,
+        "supported_as_stated": 60,
+        "wording_correction_outcomes": 16,
+        "blocked_unverified": 16,
+        "rejected": 0
+      },
+      "new_wording_correction_proposals": [
+        "sig-015",
+        "sig-025",
+        "sig-026",
+        "sig-030",
+        "sig-035",
+        "sig-038",
+        "sig-042",
+        "sig-060",
+        "sig-065",
+        "sig-068",
+        "sig-082",
+        "sig-089",
+        "sig-090"
+      ],
+      "new_blocked_unverified": [
+        "sig-006",
+        "sig-008",
+        "sig-012",
+        "sig-018",
+        "sig-019",
+        "sig-020",
+        "sig-023",
+        "sig-028",
+        "sig-037",
+        "sig-045",
+        "sig-074",
+        "sig-076",
+        "sig-078",
+        "sig-083",
+        "sig-088"
+      ],
+      "application_status": "All 16 wording-correction outcomes are applied: the earlier sig-043/sig-055/sig-091 corrections and all 13 completion-pass corrections, including material sig-015/sig-026/sig-035/sig-065. sig-035/sig-038/sig-065 are synchronized in demoSignals.json. sig-083 has an approved URL-only replacement; its title and historical blocked/partial-corroboration outcome are unchanged.",
+      "core_demo_cut_unchanged": [
+        "sig-003",
+        "sig-043",
+        "sig-050",
+        "sig-055",
+        "sig-091"
+      ],
+      "flags_requiring_domain_review": [
+        "sig-072 test-cargo report versus sig-091 zero-Q4-export report; domain review remains open and the demo states the tension aloud",
+        "Kalando/Kalondo/Mulondo place-name inconsistency across KPI/Radio Okapi wording"
+      ],
+      "access_note": "No mirrors, archives, caches, proxies, or access circumvention were used. sig-069/sig-073 were not inspected or retried. After explicit approval, sig-083 received a URL-only replacement; its historical blocked/partial-corroboration outcome was not upgraded. sig-079 and sig-083 now have corrected URLs, leaving 14 of the 16 historical blocked outcomes access-limited.",
+      "material_proposal_ids": [
+        "sig-015",
+        "sig-026",
+        "sig-035",
+        "sig-065"
+      ],
+      "approval_addendum": {
+        "approved_utc": "2026-12-21",
+        "applied_completion_title_ids": [
+          "sig-015",
+          "sig-025",
+          "sig-026",
+          "sig-030",
+          "sig-035",
+          "sig-038",
+          "sig-042",
+          "sig-060",
+          "sig-065",
+          "sig-068",
+          "sig-082",
+          "sig-089",
+          "sig-090"
+        ],
+        "applied_material_title_ids": [
+          "sig-015",
+          "sig-026",
+          "sig-035",
+          "sig-065"
+        ],
+        "demo_snapshot_synchronized_ids": [
+          "sig-035",
+          "sig-038",
+          "sig-065"
+        ],
+        "sig_030_wording": "Registered ellipsis preserved within the existing sentence: DRC ban extension lifts Wuxi cobalt 10% and hydroxide offers above $12/lb",
+        "sig_083": {
+          "change": "URL only",
+          "old_url": "https://www.radiookapi.net/2026/01/08/actualite/societe/attaques-contre-les-transporteurs-zambiens-kinshasa-rassure",
+          "new_url": "https://www.radiookapi.net/2026/01/08/actualite/societe/attaques-contre-les-transporteurs-zambiens-kinshasa-rassure-lusaka",
+          "title_unchanged": true,
+          "historical_outcome": "blocked_partial_corroboration_preserved_no_verification_upgrade"
+        },
+        "historical_blocked_outcomes": 16,
+        "remaining_access_limited_outcomes": 14,
+        "core_demo_cut_unchanged": true
+      }
+    },
+    "allocation_schema_implementation": {
+      "status": "implemented_with_null_active_evidence",
+      "files": [
+        "src/data/scenarios.ts",
+        "src/lib/allocationObservation.ts",
+        "src/lib/scenarioDetail.ts",
+        "src/components/ScenarioTree.tsx",
+        "src/data/caseData.json"
+      ],
+      "active_evaluation": "not_evaluated",
+      "active_readout": "Not set — allocation evidence incomplete",
+      "legacy_allocation_progress_bar": false,
+      "automatic_actions": false,
+      "scenario_status": "dormant",
+      "other_thresholds": {
+        "payable_share_percent": 80,
+        "mhp_stall_quarters": 2,
+        "corridor_blockade_days": 7
+      },
+      "tests": {
+        "src/lib/allocationObservation.test.ts": 12,
+        "src/components/ScenarioTree.test.tsx": 1,
+        "final_full_suite": "recorded in cv-mvp-output/04/implementation-changelog.md"
+      }
+    }
+  }
+}

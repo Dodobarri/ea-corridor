@@ -20,10 +20,22 @@ export function filterFeedSignals(
   kpi: string | null,
   direction: string,
   confidence: string,
+  node = "all",
+  query = "",
 ): Signal[] {
-  return filterByKpi(filterSignals(list, families), kpi).filter(
-    (signal) =>
-      (direction === "all" || signal.direction === direction) &&
-      (confidence === "all" || signal.confidence === confidence),
-  );
+  const needle = query.trim().toLowerCase();
+  return filterByKpi(filterSignals(list, families), kpi).filter((signal) => {
+    if (direction !== "all" && signal.direction !== direction) return false;
+    if (confidence !== "all" && signal.confidence !== confidence) return false;
+    if (node !== "all" && signal.node.toLowerCase() !== node.toLowerCase()) return false;
+    if (
+      needle &&
+      !signal.title.toLowerCase().includes(needle) &&
+      !signal.source_publisher.toLowerCase().includes(needle) &&
+      !signal.channel.toLowerCase().includes(needle)
+    ) {
+      return false;
+    }
+    return true;
+  });
 }

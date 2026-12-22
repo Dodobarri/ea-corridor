@@ -4,7 +4,7 @@ import { defineConfig } from "@cloudflare/config";
 // `entrypoint` becomes the Worker's main module (bundled from the ssr environment).
 export default defineConfig({
   worker: {
-    name: "corridor-sciences-po-ai-hackathon",
+    name: "ea-corridor",
     compatibilityDate: "2026-12-09",
     compatibilityFlags: ["nodejs_compat"],
     entrypoint: "./src/server.ts",

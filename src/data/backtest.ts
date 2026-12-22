@@ -1,5 +1,4 @@
 import { signals, type Signal } from "./caseData";
-import { scenarioModels, type Stage, type Trigger } from "./scenarios";
 
 export interface PricePoint {
   date: string;
@@ -25,14 +24,15 @@ export interface Regime {
 }
 export const regimes: Regime[] = [
   { from: "2025-01-01", to: "2025-02-22", label: "Exports open" },
-  { from: "2025-02-22", to: "2025-12-24", label: "Export suspension" },
-  { from: "2025-12-24", to: "2026-02-05", label: "Quota exports" },
+  { from: "2025-02-22", to: "2025-10-16", label: "Export suspension" },
+  { from: "2025-10-16", to: "2025-12-24", label: "Quota regime (from 16 Oct)" },
+  { from: "2025-12-24", to: "2026-02-05", label: "Quota exports (resumption announced)" },
 ];
 
-/** Stable signal id: position in the Signal Feed data. */
-export const signalId = (s: Signal): string => `sig-${String(signals.indexOf(s)).padStart(3, "0")}`;
-export const signalById = (id: string): Signal | undefined =>
-  signals.find((s) => signalId(s) === id);
+/** Stable signal id stored in the corpus, independent of array position or object identity. */
+export const signalId = (s: Signal): string => s.id;
+export const signalById = (id: string, list: Signal[] = signals): Signal | undefined =>
+  list.find((s) => signalId(s) === id);
 
 export interface BreakingPoint {
   id: string;
@@ -45,16 +45,11 @@ export const breakingPoints: BreakingPoint[] = [
   { id: "bp-2", date: "2025-06-21", shortLabel: "Ban extended", signalId: "sig-027" },
   { id: "bp-3", date: "2025-09-20", shortLabel: "Quota announced", signalId: "sig-043" },
   { id: "bp-4", date: "2025-10-13", shortLabel: "Q4 quotas allocated", signalId: "sig-050" },
-  { id: "bp-5", date: "2025-12-24", shortLabel: "Exports resume", signalId: "sig-079" },
+  { id: "bp-5", date: "2025-12-24", shortLabel: "Resumption announced", signalId: "sig-079" },
   { id: "bp-6", date: "2026-01-29", shortLabel: "Glencore zero Q4 exports", signalId: "sig-091" },
 ];
 
 export const PERIOD = { from: "2025-01-01", to: "2026-02-05" } as const;
-
-/** Triggers come from the Scenario Tree model, not redefined here. */
-export const backtestTriggers: { stage: Stage; trigger: Trigger }[] = scenarioModels.flatMap((s) =>
-  s.triggers.map((trigger) => ({ stage: s.stage, trigger })),
-);
 
 /** The chart reads every signal from the Signal Feed data. */
 export const backtestSignals: Signal[] = signals;

@@ -1,64 +1,106 @@
-import { useState, type ReactNode } from "react";
-import { BookOpen, ChevronDown, Play } from "lucide-react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
+import { BookOpen, Compass, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { MethodologySheet } from "@/components/MethodologySheet";
+import { Wordmark } from "@/components/Wordmark";
+import { WalkthroughOverlay } from "@/components/WalkthroughOverlay";
+import { WalkthroughProvider, useWalkthrough } from "@/components/WalkthroughProvider";
 
-export function ProductShell({ children }: { children: ReactNode }) {
+const MethodologySheet = lazy(() =>
+  import("@/components/MethodologySheet").then((m) => ({ default: m.MethodologySheet })),
+);
+
+function ProductShellInner({ children }: { children: ReactNode }) {
   const [methodOpen, setMethodOpen] = useState(false);
+  const [methodLoaded, setMethodLoaded] = useState(false);
+  const { isActive, startTour, completeAction } = useWalkthrough();
+  const openMethod = () => {
+    setMethodLoaded(true);
+    setMethodOpen(true);
+    completeAction("methodology-open");
+  };
   return (
-    <div className="pt-36 sm:pt-24 lg:pt-16">
-      <header className="fixed inset-x-0 top-0 z-40 h-36 border-b border-border bg-background sm:h-24 lg:h-16">
-        <div className="mx-auto flex h-full max-w-6xl flex-col justify-center gap-3 px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+    <div className="min-h-screen flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-lift focus:px-3 focus:py-2 focus:text-sm focus:text-ink"
+      >
+        Skip to content
+      </a>
+      <header className="border-b border-border bg-card/95 lg:sticky lg:top-0 lg:z-40 lg:backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[1200px] flex-col justify-center gap-2.5 px-5 py-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-12 lg:py-3">
           <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-5">
-            <img src="/corridor-logo.svg" alt="CORRIDOR" className="h-9 w-auto shrink-0" />
-            <span className="text-xs text-muted-foreground">
-              Early-warning intelligence for critical mineral supply chains
+            <Wordmark className="shrink-0" />
+            <span className="hidden max-w-[38ch] text-xs leading-relaxed text-muted-foreground sm:inline">
+              Source-linked cobalt case for sourcing review
             </span>
           </div>
           <div className="flex w-fit max-w-full flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setMethodOpen(true)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className={isActive ? "border-lift bg-accent text-foreground" : "hover:border-lift"}
+              aria-pressed={isActive}
+              onClick={() => startTour(0)}
+            >
+              <Compass aria-hidden="true" />
+              Walkthrough
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              data-tour="methodology-trigger"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={openMethod}
+            >
               <BookOpen aria-hidden="true" />
               Ontology &amp; Method
             </Button>
-            <Button variant="outline" size="sm" asChild>
+            <Button variant="outline" size="sm" asChild className="hover:border-lift">
               <a href="#demo">
                 <Play aria-hidden="true" />
                 Guided Demo
               </a>
             </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="max-w-full shrink-0 font-normal text-muted-foreground"
-                >
-                  Case 01 — Cobalt
-                  <ChevronDown aria-hidden="true" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem>Case 01 — Cobalt (active)</DropdownMenuItem>
-                <DropdownMenuItem disabled>More cases — coming soon</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
           </div>
         </div>
       </header>
-      {children}
+      <div className="flex-1">{children}</div>
       <footer className="border-t border-border">
-        <p className="mx-auto max-w-6xl px-6 py-4 text-xs leading-relaxed text-muted-foreground">
-          Every signal is source-linked. Method: signals → KPIs → scenarios → backtest. Data as of
-          29 January 2026.
-        </p>
+        <div className="mx-auto max-w-[1200px] px-5 py-5 lg:px-12">
+          <p className="max-w-[65ch] text-xs leading-relaxed text-muted-foreground">
+            Every signal is source-linked. Method: signals → KPIs → scenarios → retrospective
+            review. Data as of 29 January 2026.
+          </p>
+          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground">
+            <span>Snapshot as of 29 January 2026</span>
+            <span className="hidden h-3 w-px bg-border sm:inline-block" aria-hidden="true" />
+            <span>
+              Provenance, scope and limitations in{" "}
+              <button
+                type="button"
+                onClick={openMethod}
+                className="cursor-pointer text-lift underline underline-offset-4 hover:text-foreground"
+              >
+                Ontology &amp; Method
+              </button>
+            </span>
+          </p>
+        </div>
       </footer>
-      <MethodologySheet open={methodOpen} onOpenChange={setMethodOpen} />
+      {methodLoaded && (
+        <Suspense fallback={null}>
+          <MethodologySheet open={methodOpen} onOpenChange={setMethodOpen} modal={!isActive} />
+        </Suspense>
+      )}
+      <WalkthroughOverlay />
     </div>
+  );
+}
+
+export function ProductShell({ children }: { children: ReactNode }) {
+  return (
+    <WalkthroughProvider>
+      <ProductShellInner>{children}</ProductShellInner>
+    </WalkthroughProvider>
   );
 }

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">EA-Corridor — Meridian Chain favicon</title>
+  <rect width="256" height="256" fill="#17120A" />
+  <g id="symbol">
+    <path fill="#EFE6D2" d="M 16 120 V 16 H 120 V 48 H 48 V 120 Z" />
+    <path fill="#EFE6D2" d="M 240 136 V 240 H 136 V 208 H 208 V 136 Z" />
+    <path fill="#C09A3E" d="M 64 164 L 92 192 L 64 220 L 36 192 Z" />
+    <path fill="#C09A3E" d="M 128 82 L 174 128 L 128 174 L 82 128 Z" />
+    <path fill="#C09A3E" d="M 192 36 L 220 64 L 192 92 L 164 64 Z" />
+  </g>
+</svg>

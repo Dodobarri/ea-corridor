@@ -61,6 +61,41 @@ describe("map signal matching", () => {
       ).toBe(true);
     }
   });
+  it("narrows direct-node matches without changing the shared stage summary rules", () => {
+    const direct = {
+      ...signals[0]!,
+      id: "test-direct",
+      node: "Mine",
+      geo_node_ids: ["kolwezi"],
+    };
+    const kolwezi = geoMap.nodes.find((node) => node.id === "kolwezi")!;
+    const morowali = geoMap.nodes.find((node) => node.id === "morowali")!;
+
+    expect(geoMatches(kolwezi, [direct])).toEqual([direct]);
+    expect(geoMatches(morowali, [direct])).toEqual([]);
+    expect(stageSummary([direct], "Mine", geoMap.nodes).count).toBe(1);
+    expect(stageSummary([direct], "Refiner", geoMap.nodes).count).toBe(0);
+  });
+
+  it("narrows pool matches by both pool and stage without double-counting the stepper", () => {
+    const pooled = {
+      ...signals[0]!,
+      id: "test-pool",
+      node: "Mine",
+      pool_keys: ["Indonesian MHP"],
+    };
+    const morowali = geoMap.nodes.find((node) => node.id === "morowali")!;
+    const wedaBay = geoMap.nodes.find((node) => node.id === "weda_bay")!;
+    const obi = geoMap.nodes.find((node) => node.id === "obi")!;
+    const kolwezi = geoMap.nodes.find((node) => node.id === "kolwezi")!;
+
+    expect(geoMatches(morowali, [pooled])).toEqual([pooled]);
+    expect(geoMatches(wedaBay, [pooled])).toEqual([pooled]);
+    expect(geoMatches(obi, [pooled])).toEqual([]);
+    expect(geoMatches(kolwezi, [pooled])).toEqual([]);
+    expect(stageSummary([pooled], "Mine", geoMap.nodes).count).toBe(1);
+  });
+
   it("matches mixed-case stages without requiring missing country fields", () => {
     const node = geoMap.nodes.find((item) => item.id === "kolwezi");
     if (!node) throw new Error("Expected Kolwezi marker");

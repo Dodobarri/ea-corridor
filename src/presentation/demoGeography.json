@@ -5,9 +5,7 @@
       "label": "Kolwezi, Lualaba (mine)",
       "stage": "Mine",
       "key": "DRC",
-      "pools": [
-        "DRC hydroxide"
-      ],
+      "pools": ["DRC hydroxide"],
       "lat": -10.717,
       "lon": 25.47
     },
@@ -16,9 +14,7 @@
       "label": "Kasumbalesa border crossing",
       "stage": "Corridor",
       "key": "DRC-ZA-Durban",
-      "pools": [
-        "DRC hydroxide"
-      ],
+      "pools": ["DRC hydroxide"],
       "lat": -12.31,
       "lon": 27.82
     },
@@ -27,9 +23,7 @@
       "label": "Durban port (corridor)",
       "stage": "Corridor",
       "key": "DRC-ZA-Durban",
-      "pools": [
-        "DRC hydroxide"
-      ],
+      "pools": ["DRC hydroxide"],
       "lat": -29.859,
       "lon": 31.022
     },
@@ -38,9 +32,7 @@
       "label": "Huayou Cobalt, Tongxiang (refiner)",
       "stage": "Refiner",
       "key": "China",
-      "pools": [
-        "DRC hydroxide"
-      ],
+      "pools": ["DRC hydroxide"],
       "lat": 30.63,
       "lon": 120.55
     },
@@ -49,9 +41,7 @@
       "label": "GEM Co., Jingmen (refiner)",
       "stage": "Refiner",
       "key": "China",
-      "pools": [
-        "DRC hydroxide"
-      ],
+      "pools": ["DRC hydroxide"],
       "lat": 31.035,
       "lon": 112.199
     },
@@ -60,9 +50,7 @@
       "label": "Jinchuan Group, Jinchang (refiner)",
       "stage": "Refiner",
       "key": "China",
-      "pools": [
-        "DRC hydroxide"
-      ],
+      "pools": ["DRC hydroxide"],
       "lat": 38.519,
       "lon": 102.188
     },
@@ -71,9 +59,7 @@
       "label": "Morowali / IMIP (HPAL)",
       "stage": "Mine",
       "key": "Indonesia",
-      "pools": [
-        "Indonesian MHP"
-      ],
+      "pools": ["Indonesian MHP"],
       "lat": -2.75,
       "lon": 122.22
     },
@@ -82,9 +68,7 @@
       "label": "Weda Bay / IWIP (HPAL)",
       "stage": "Mine",
       "key": "Indonesia",
-      "pools": [
-        "Indonesian MHP"
-      ],
+      "pools": ["Indonesian MHP"],
       "lat": 0.63,
       "lon": 127.87
     },
@@ -93,31 +77,43 @@
       "label": "Obi Island hydromet (refiner)",
       "stage": "Refiner",
       "key": "Indonesia",
-      "pools": [
-        "Indonesian MHP"
-      ],
+      "pools": ["Indonesian MHP"],
       "lat": -1.45,
       "lon": 127.8
+    },
+    {
+      "id": "indo_corridor",
+      "label": "Sulawesi–Malacca sea lane (corridor)",
+      "stage": "Corridor",
+      "key": "Indonesia-shortsea",
+      "pools": ["Indonesian MHP"],
+      "lat": 1.35,
+      "lon": 103.82
     },
     {
       "id": "dieuze",
       "label": "Dieuze, France (shredding site)",
       "stage": "Mine",
       "key": "EU",
-      "pools": [
-        "Recycled units"
-      ],
+      "pools": ["Recycled units"],
       "lat": 48.81,
       "lon": 6.713
+    },
+    {
+      "id": "eu_corridor",
+      "label": "Intra-EU road/rail corridor",
+      "stage": "Corridor",
+      "key": "EU-intra",
+      "pools": ["Recycled units"],
+      "lat": 52.52,
+      "lon": 13.405
     },
     {
       "id": "harjavalta",
       "label": "Fortum, Harjavalta (hydromet)",
       "stage": "Refiner",
       "key": "EU",
-      "pools": [
-        "Recycled units"
-      ],
+      "pools": ["Recycled units"],
       "lat": 61.315,
       "lon": 22.13
     },
@@ -126,9 +122,7 @@
       "label": "Veolia, Grand Est (hydromet)",
       "stage": "Refiner",
       "key": "EU",
-      "pools": [
-        "Recycled units"
-      ],
+      "pools": ["Recycled units"],
       "lat": 49.254,
       "lon": 6.141
     },
@@ -137,11 +131,7 @@
       "label": "EU CAM plant (stylized)",
       "stage": "Plant",
       "key": "EU",
-      "pools": [
-        "DRC hydroxide",
-        "Indonesian MHP",
-        "Recycled units"
-      ],
+      "pools": ["DRC hydroxide", "Indonesian MHP", "Recycled units"],
       "lat": 50.259,
       "lon": 19.02
     }
@@ -181,13 +171,18 @@
           "mode": "sea"
         },
         {
-          "from": "obi",
-          "to": "eu_cam",
+          "from": "weda_bay",
+          "to": "obi",
           "mode": "sea"
         },
         {
-          "from": "weda_bay",
-          "to": "obi",
+          "from": "obi",
+          "to": "indo_corridor",
+          "mode": "sea"
+        },
+        {
+          "from": "indo_corridor",
+          "to": "eu_cam",
           "mode": "sea"
         }
       ]
@@ -197,6 +192,16 @@
       "legs": [
         {
           "from": "dieuze",
+          "to": "eu_corridor",
+          "mode": "land"
+        },
+        {
+          "from": "dieuze",
+          "to": "veolia",
+          "mode": "land"
+        },
+        {
+          "from": "eu_corridor",
           "to": "harjavalta",
           "mode": "land"
         },
@@ -206,8 +211,8 @@
           "mode": "land"
         },
         {
-          "from": "dieuze",
-          "to": "veolia",
+          "from": "veolia",
+          "to": "eu_cam",
           "mode": "land"
         }
       ]

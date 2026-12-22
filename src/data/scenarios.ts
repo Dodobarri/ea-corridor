@@ -4,6 +4,43 @@ export type Stage = "stability" | "baseline" | "tightening" | "escalation";
 export type Operator = "<" | "<=" | ">" | ">=" | "=";
 export type ScenarioStatus = "dormant" | "approaching" | "fired";
 
+export type AllocationMetric = "announced_allocation" | "verified_exports";
+export type AllocationObservationContext = "real_observation" | "illustrative_example";
+export type EvidenceReviewStatus =
+  "unreviewed" | "supported" | "contradicted" | "blocked" | "user_confirmed_assumption";
+export type EvidenceReviewMethod =
+  "AI-assisted source inspection" | "human/domain review" | "user decision";
+
+export interface EvidenceReview {
+  status: EvidenceReviewStatus;
+  excerpt: string | null;
+  decisionNote: string | null;
+  locator: string | null;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+  method: EvidenceReviewMethod | null;
+  supportingSignalIds: string[];
+}
+
+export interface AllocationSide {
+  metric: AllocationMetric | null;
+  scope: string | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  tonnes: number | null;
+  sourceUrl: string | null;
+  evidenceReview: EvidenceReview | null;
+}
+
+export interface AllocationObservation {
+  expected: AllocationSide;
+  observed: AllocationSide;
+  context: AllocationObservationContext;
+  strategicReserveTonnes: number | null;
+  materialityToleranceRatio: number | null;
+  lastUpdated: string | null;
+}
+
 export interface Trigger {
   id: string;
   label: string;
@@ -15,6 +52,7 @@ export interface Trigger {
   window: string | null;
   currentValue: number | null;
   lastUpdated: string | null;
+  allocationObservation?: AllocationObservation | null;
 }
 
 export interface ChainShare {
@@ -47,19 +85,35 @@ export interface ScenarioModel {
   decideBy: string | null;
 }
 
-/** Single source for every KPI trigger sentence: the KPI cards and scenario triggers both read it. */
+/** Default KPI trigger sentence; scenario triggers may use a narrower atomic label. */
 export function kpiTriggerText(kpi: string): string {
   const found = kpis.find((k) => k.name === kpi);
   if (!found) throw new Error(`Unknown KPI: ${kpi}`);
   return found.trigger;
 }
 
-type TriggerSpec = Omit<Trigger, "label" | "currentValue" | "lastUpdated">;
-const trigger = (t: TriggerSpec): Trigger => ({
+type TriggerSpec = Omit<Trigger, "label" | "currentValue" | "lastUpdated"> & {
+  label?: string;
+};
+const trigger = ({ label, ...t }: TriggerSpec): Trigger => ({
   ...t,
-  label: kpiTriggerText(t.kpi),
+  label: label ?? kpiTriggerText(t.kpi),
   currentValue: null,
   lastUpdated: null,
+});
+const allocationSide = (
+  metric: AllocationMetric,
+  scope: string,
+  overrides: Partial<AllocationSide> = {},
+): AllocationSide => ({
+  metric,
+  scope,
+  periodStart: null,
+  periodEnd: null,
+  tonnes: null,
+  sourceUrl: null,
+  evidenceReview: null,
+  ...overrides,
 });
 const action = (label: string, kind: Action["kind"]): Action => ({
   label,
@@ -78,15 +132,17 @@ export const scenarioModels: ScenarioModel[] = [
     name: "Quota stability, Indonesian recovery",
     stage: "stability",
     stageOrder: 1,
-    posture: "Rebuild spot buying",
+    posture: "Monitor and preserve options",
     condition:
-      "The quota system runs predictably while Indonesian MHP supply keeps growing and hydroxide payables ease from about 100% toward historical levels",
+      "The quota system runs predictably, Indonesian MHP supply keeps growing, and hydroxide payable share remains at or above the analyst-assigned 80% review boundary",
     triggers: [
       trigger({
         id: "payable-share",
         kpi: "Price Transmission Lag",
         metric: "Hydroxide payable share of metal price",
-        operator: "<",
+        label:
+          "Hydroxide payable share remains at or above 80% of metal price for a full quarter (illustrative stability condition)",
+        operator: ">=",
         threshold: 80,
         unit: "%",
         window: "full quarter",
@@ -98,9 +154,9 @@ export const scenarioModels: ScenarioModel[] = [
     chainFrom: pools("DRC hydroxide"),
     chainTo: pools("Indonesian MHP"),
     actions: [
-      action("Rebuild spot purchases", "switch"),
+      action("Maintain qualified spot and alternative-supplier options", "no-regret"),
       action("Shift part of long-term contracts to Indonesian feedstock", "switch"),
-      action("Postpone marginal inventory purchases to capture lower payables", "no-regret"),
+      action("Review supplier viability before increasing spot exposure", "no-regret"),
     ],
     decideBy: null,
   },
@@ -127,16 +183,58 @@ export const scenarioModels: ScenarioModel[] = [
     stageOrder: 3,
     posture: "Prepare to switch",
     condition:
-      "The DRC keeps the ARECOMS quota regime (96,600 t/yr) and tightens enforcement: revocation warnings, shorter payment windows and quota backlogs persist into 2026",
+      "The DRC keeps the ARECOMS quota regime (96,600 t total for 2026; 2027 subject to quarterly adjustments) and tightens enforcement: revocation warnings, shorter payment windows and quota backlogs persist into 2026",
     triggers: [
       trigger({
         id: "quarterly-allocation",
         kpi: "Quota Compliance Risk",
-        metric: "Quarterly quota allocation",
-        operator: "<",
-        threshold: 24150,
-        unit: "t",
-        window: "quarter",
+        metric: "Period- and scope-aligned announced quota allocation",
+        operator: null,
+        threshold: null,
+        unit: null,
+        window: null,
+        allocationObservation: {
+          context: "illustrative_example",
+          expected: allocationSide("announced_allocation", "DRC_total", {
+            periodStart: "2025-10-16",
+            periodEnd: "2025-12-31",
+            tonnes: 18_125,
+            evidenceReview: {
+              status: "user_confirmed_assumption",
+              excerpt: null,
+              decisionNote:
+                "User selected expected = observed = 18,125 t for the illustrative Q4-2025 example; this is not an independently published expected base.",
+              locator: "Gap-resolution user decision, 2026-12-21",
+              reviewedAt: "2026-12-21",
+              reviewedBy: "Edoardo Barca",
+              method: "user decision",
+              supportingSignalIds: [],
+            },
+          }),
+          observed: allocationSide("announced_allocation", "DRC_total", {
+            periodStart: "2025-10-16",
+            periodEnd: "2025-12-31",
+            tonnes: 18_125,
+            sourceUrl:
+              "https://www.glencore.com/media-and-insights/news/third-quarter-2025-production-report",
+            evidenceReview: {
+              status: "supported",
+              excerpt:
+                "The DRC recently lifted its cobalt export ban, introducing total export quotas of 87,000 tonnes of contained cobalt per year for 2026 and 2027, and 18,125 tonnes for the remainder of 2025. In addition, the government has retained a 9,600 tonnes per-annum strategic quota.",
+              decisionNote: null,
+              locator:
+                "Glencore Third Quarter 2025 Production Report, DRC cobalt update, first bullet; 16 Oct start cross-checked against sig-043",
+              reviewedAt: "2026-12-21",
+              reviewedBy: "AI-assisted provenance review (no human/domain validation)",
+              method: "AI-assisted source inspection",
+              supportingSignalIds: ["sig-043", "sig-050", "sig-055"],
+            },
+          }),
+          // The 9,600 t strategic quota is annual and is not assigned to this partial Q4 period.
+          strategicReserveTonnes: null,
+          materialityToleranceRatio: null,
+          lastUpdated: "2025-10-29",
+        },
       }),
       trigger({
         id: "mhp-stall",
@@ -146,6 +244,17 @@ export const scenarioModels: ScenarioModel[] = [
         threshold: 2,
         unit: "quarters",
         window: "2 consecutive quarters",
+      }),
+      trigger({
+        id: "payable-share-pressure",
+        kpi: "Price Transmission Lag",
+        metric: "Hydroxide payable share of metal price",
+        label:
+          "Hydroxide payable share falls below 80% of metal price for a full quarter (adverse condition)",
+        operator: "<",
+        threshold: 80,
+        unit: "%",
+        window: "full quarter",
       }),
     ],
     status: "dormant",
@@ -206,16 +315,19 @@ export const scenarioModels: ScenarioModel[] = [
 
 export const ladder = [...scenarioModels].sort((a, b) => a.stageOrder - b.stageOrder);
 
-/** Highest fired stage, otherwise Baseline. */
-export function currentStage(list: ScenarioModel[] = ladder): ScenarioModel {
-  const fired = list
-    .filter((s) => s.status === "fired")
-    .sort((a, b) => b.stageOrder - a.stageOrder)[0];
-  return fired ?? list.find((s) => s.stage === "baseline")!;
+/**
+ * Highest explicitly fired stage. Readings and observation examples alone never
+ * infer Baseline or any other current stage.
+ */
+export function currentStage(list: ScenarioModel[] = ladder): ScenarioModel | null {
+  return (
+    list.filter((s) => s.status === "fired").sort((a, b) => b.stageOrder - a.stageOrder)[0] ?? null
+  );
 }
 
-/** Next stage up from the current one (or the current one at the top). */
+/** Next stage up from the assessed one, or the first explorable stage when unset. */
 export function defaultSelectedStage(list: ScenarioModel[] = ladder): ScenarioModel {
-  const cur = currentStage(list);
-  return list.find((s) => s.stageOrder === cur.stageOrder + 1) ?? cur;
+  const reference = currentStage(list) ?? list.find((s) => s.stage === "baseline") ?? list[0];
+  if (!reference) throw new Error("Scenario ladder must contain at least one stage");
+  return list.find((s) => s.stageOrder === reference.stageOrder + 1) ?? reference;
 }

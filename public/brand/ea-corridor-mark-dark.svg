@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">EA-Corridor — Meridian Chain mark (dark ground)</title>
+  <rect width="256" height="256" fill="#17120A" />
+  <g id="symbol" transform="translate(20.5 20.5) scale(0.84)">
+    <path fill="#EFE6D2" d="M 24 124 V 24 H 124 V 52 H 52 V 124 Z" />
+    <path fill="#EFE6D2" d="M 232 132 V 232 H 132 V 204 H 204 V 132 Z" />
+    <path fill="#C09A3E" d="M 68 164 L 92 188 L 68 212 L 44 188 Z" />
+    <path fill="#C09A3E" d="M 128 84 L 172 128 L 128 172 L 84 128 Z" />
+    <path fill="#C09A3E" d="M 188 44 L 212 68 L 188 92 L 164 68 Z" />
+  </g>
+</svg>

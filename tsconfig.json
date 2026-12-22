@@ -6,6 +6,8 @@
     "vitest.config.ts",
     "cloudflare.config.ts",
     "eslint.config.js",
+    "playwright.config.ts",
+    "e2e/**/*.ts",
     ".cloudflare/types"
   ],
   "compilerOptions": {
@@ -22,8 +24,8 @@
 
     "skipLibCheck": true,
     "strict": true,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "noImplicitReturns": true,

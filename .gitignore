@@ -21,6 +21,13 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Playwright
+/test-results/
+/playwright-report/
+
+# Local duplicate handouts
+handouts/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

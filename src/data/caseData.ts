@@ -1,4 +1,7 @@
 import raw from "./caseData.json";
+import { validateCaseData } from "@/lib/frozenDataValidation";
+
+validateCaseData(raw);
 
 export type KpiStatus = "green" | "yellow" | "red";
 export type Kpi = { name: string; value: string; status: KpiStatus; trigger: string };
@@ -7,6 +10,7 @@ export type Family = "Political" | "Societal" | "In-Country" | "Out-of-Country";
 export type Confidence = "High" | "Medium" | "Estimate";
 
 export interface Signal {
+  id: string;
   date: string;
   title: string;
   family: Family;
@@ -17,25 +21,14 @@ export interface Signal {
   source_publisher: string;
   source_url: string;
   confidence: Confidence;
+  /** Approved direct geographic node IDs; mutually exclusive with pool_keys. */
+  geo_node_ids?: string[];
+  /** Approved pool keys; matching still requires the shared chain stage. */
+  pool_keys?: string[];
 }
 
 export const kpis = raw.kpis as Kpi[];
 export const signals: Signal[] = raw.signals as Signal[];
-export interface Scenario {
-  name: string;
-  condition: string;
-  trigger: string;
-  action: string;
-}
-
-export const scenarios: Scenario[] = raw.scenarios as Scenario[];
-export interface PricePoint {
-  month: string;
-  index: number;
-}
-
-export const prices: PricePoint[] = raw.prices as PricePoint[];
-
 export interface ChainNode {
   stage: string;
   key: string;

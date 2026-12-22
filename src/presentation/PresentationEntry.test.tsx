@@ -2,6 +2,10 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PresentationEntry } from "./PresentationEntry";
 
+vi.mock("@tanstack/react-router", () => ({
+  useLocation: () => ({ searchStr: window.location.search }),
+}));
+
 vi.mock("./PresentationShell", () => ({
   PresentationShell: () => <div data-testid="presentation" />,
 }));
@@ -12,9 +16,32 @@ afterEach(() => {
 });
 
 describe("presentation entry selection", () => {
-  it("renders the dashboard by default and for tab hashes", () => {
-    for (const hash of ["", "#dashboard", "#signals", "#backtest", "#analyst-window", "#Signals"]) {
-      window.history.replaceState(null, "", `/${hash}`);
+  it("renders the guided demo by default and for #demo", () => {
+    for (const url of ["/", "/#demo", "/#unknown"]) {
+      window.history.replaceState(null, "", url);
+      render(
+        <PresentationEntry>
+          <div data-testid="dashboard" />
+        </PresentationEntry>,
+      );
+      expect(screen.queryByTestId("presentation")).not.toBeNull();
+      expect(screen.queryByTestId("dashboard")).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("renders the dashboard directly for tab hashes and dashboard query params", () => {
+    for (const url of [
+      "/#overview",
+      "/#dashboard",
+      "/#signals",
+      "/#scenarios",
+      "/#backtest",
+      "/?tab=backtest",
+      "/?kpi=Quota",
+      "/?node=Mine",
+    ]) {
+      window.history.replaceState(null, "", url);
       render(
         <PresentationEntry>
           <div data-testid="dashboard" />
@@ -26,22 +53,8 @@ describe("presentation entry selection", () => {
     }
   });
 
-  it("renders the presentation only for exactly #demo", () => {
-    for (const hash of ["#demo", "#Demo", "#demo-extra"]) {
-      window.history.replaceState(null, "", `/${hash}`);
-      render(
-        <PresentationEntry>
-          <div data-testid="dashboard" />
-        </PresentationEntry>,
-      );
-      const expectedDemo = hash === "#demo";
-      expect(screen.queryByTestId("presentation") !== null).toBe(expectedDemo);
-      expect(screen.queryByTestId("dashboard") !== null).toBe(!expectedDemo);
-      cleanup();
-    }
-  });
-
   it("switches both ways when the hash changes", () => {
+    window.history.replaceState(null, "", "/#overview");
     render(
       <PresentationEntry>
         <div data-testid="dashboard" />

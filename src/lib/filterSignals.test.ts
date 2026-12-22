@@ -7,19 +7,19 @@ import {
 } from "./filterSignals";
 import type { Signal } from "@/data/caseData";
 
-const mk = (family: Signal["family"]): Signal =>
-  ({
-    date: "d",
-    title: "t",
-    family,
-    channel: "c",
-    node: "n",
-    kpi_impacted: "k",
-    direction: "x",
-    source_publisher: "p",
-    source_url: "u",
-    confidence: "High",
-  }) as Signal;
+const mk = (family: Signal["family"]): Signal => ({
+  id: "sig-test",
+  date: "d",
+  title: "t",
+  family,
+  channel: "c",
+  node: "n",
+  kpi_impacted: "k",
+  direction: "x",
+  source_publisher: "p",
+  source_url: "u",
+  confidence: "High",
+});
 
 const list = [
   mk("Political"),
@@ -97,6 +97,20 @@ describe("Signal Feed dropdown filters", () => {
   });
   it("returns no rows for a combination with no matches", () => {
     expect(filterFeedSignals(feed, [], "Corridor Exposure Index", "Risk-down", "High")).toEqual([]);
+  });
+  it("filters by chain node and text query", () => {
+    const withNodes: Signal[] = [
+      { ...feed[0]!, node: "Corridor", source_publisher: "Reuters" },
+      { ...feed[1]!, node: "Refiner", source_publisher: "Fastmarkets" },
+    ];
+    expect(
+      filterFeedSignals(withNodes, [], null, "all", "all", "corridor").map((s) => s.title),
+    ).toEqual(["A"]);
+    expect(
+      filterFeedSignals(withNodes, [], null, "all", "all", "all", "fastmarkets").map(
+        (s) => s.title,
+      ),
+    ).toEqual(["B"]);
   });
 });
 

@@ -1,6 +1,7 @@
 import raw from "./geoMap.json";
+import { validateGeoMap, validateSignalGeography } from "@/lib/frozenDataValidation";
+import { signalMatchesNode } from "@/lib/signalGeography";
 import { signals, type Signal } from "./caseData";
-import { stageSignals } from "@/lib/overviewPresentation";
 
 export interface GeoNode {
   id: string;
@@ -20,16 +21,26 @@ export interface GeoRoute {
   pool: string;
   legs: GeoLeg[];
 }
+validateGeoMap(raw);
+validateSignalGeography(signals, raw);
 export const geoMap = raw as { nodes: GeoNode[]; routes: GeoRoute[] };
 
-export const POOL_COLOURS: Record<string, string> = {
-  "DRC hydroxide": "#2563eb",
-  "Indonesian MHP": "#0d9488",
-  "Recycled units": "#9333ea",
+/**
+ * Pool encoding (brand duotone): colour + dash pattern together, never hue alone.
+ * Sea legs are drawn thinner than land legs (mode encoded by weight, not colour).
+ */
+export interface PoolStyle {
+  color: string;
+  dashArray?: string;
+}
+export const POOL_STYLES: Record<string, PoolStyle> = {
+  "DRC hydroxide": { color: "var(--pool-drc)" },
+  "Indonesian MHP": { color: "var(--pool-indonesia)", dashArray: "8 6" },
+  "Recycled units": { color: "var(--pool-recycled)", dashArray: "2 6" },
 };
-export const MULTI_POOL_COLOUR = "#475569";
+export const MULTI_POOL_STYLE: PoolStyle = { color: "var(--brand-paper)", dashArray: "3 3" };
 
-/** Match by stage only: the frozen corpus does not carry geographic keys. */
+/** Shared stage matching with optional approved direct-node/pool narrowing. */
 export function geoMatches(node: GeoNode, list: Signal[] = signals) {
-  return stageSignals(list, node.stage);
+  return list.filter((signal) => signalMatchesNode(signal, node));
 }

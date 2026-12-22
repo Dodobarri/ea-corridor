@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { signals } from "@/data/caseData";
-import { splitKpiValue, stageSummary } from "./overviewPresentation";
+import { splitKpiValue, stageRiskUpCount, stageSummary } from "./overviewPresentation";
 
 describe("overview summaries", () => {
   it("splits at the first semicolon or period", () => {
-    expect(splitKpiValue("18,125 t Q4-2025 export quota; 96,600 t/yr cap for 2026-2027")).toEqual({
+    expect(
+      splitKpiValue(
+        "18,125 t Q4-2025 export quota; 96,600 t 2026 total (87,000 base + 9,600 strategic), 2027 subject to quarterly adjustments",
+      ),
+    ).toEqual({
       headline: "18,125 t Q4-2025 export quota",
-      remainder: "96,600 t/yr cap for 2026-2027",
+      remainder:
+        "96,600 t 2026 total (87,000 base + 9,600 strategic), 2027 subject to quarterly adjustments",
     });
     expect(splitKpiValue("First. Second; Third")).toEqual({
       headline: "First",
@@ -28,5 +33,18 @@ describe("overview summaries", () => {
         "Mine",
       ),
     ).toEqual({ count: 27, tone: "green" });
+  });
+  it("counts risk-up signals per stage independently of total count", () => {
+    expect(stageRiskUpCount([], "Mine")).toBe(0);
+    expect(
+      stageRiskUpCount(
+        signals.map((signal) => ({ ...signal, direction: "Risk-down" })),
+        "Mine",
+      ),
+    ).toBe(0);
+    const mineTotal = stageSummary(signals, "Mine").count;
+    const mineRiskUp = stageRiskUpCount(signals, "Mine");
+    expect(mineRiskUp).toBeGreaterThan(0);
+    expect(mineRiskUp).toBeLessThanOrEqual(mineTotal);
   });
 });

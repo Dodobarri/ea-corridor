@@ -16,33 +16,27 @@ import "d3-transition";
 import { line } from "d3-shape";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { BacktestLeadTable } from "@/components/backtest/BacktestLeadTable";
+import { BacktestReadouts } from "@/components/backtest/BacktestReadouts";
 import { breakingPoints, backtestSignals, PERIOD, priceSeries, regimes } from "@/data/backtest";
-import type { Signal } from "@/data/caseData";
+import { useWalkthrough } from "@/components/WalkthroughProvider";
 import {
   breakingPointStats,
+  capEvents,
   DAY,
-  daysBetween,
+  selectEventsInWindow,
   filterBacktestSignals,
   fmtDate,
   lastBreakingPointBefore,
   leadRows,
-  leadSummary,
   parseView,
   priceAt,
-  regimeAt,
+  shouldShowEventLabel,
+  TIMELINE_EVENT_CAP,
+  signalNoiseCheck,
   signalsNear,
-  stageLabel,
   toIso,
   toMs,
-  triggerFireDates,
   viewSearch,
   type SignalFilter,
 } from "@/lib/backtestModel";
@@ -57,18 +51,27 @@ const FULL_SPAN = FULL[1] - FULL[0];
 const MIN_SPAN = FULL_SPAN / 60;
 const VIEWS = [
   { label: "Whole period", d: FULL },
-  { label: "Export suspension", d: [toMs("2025-02-01"), toMs("2026-01-05")] as [number, number] },
-  { label: "Quota period", d: [toMs("2025-09-01"), toMs("2026-02-05")] as [number, number] },
+  { label: "Export suspension", d: [toMs("2025-02-22"), toMs("2025-10-16")] as [number, number] },
+  { label: "Quota period", d: [toMs("2025-10-16"), toMs("2026-02-05")] as [number, number] },
 ];
 const FILTERS: { id: SignalFilter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "high", label: "High confidence" },
   { id: "riskup", label: "Risk-up only" },
 ];
-const fmtPrice = (v: number) => `$${v.toLocaleString("en-GB")}/t`;
+const REGIME_SHORT_LABELS: Record<string, string> = {
+  "Exports open": "Open",
+  "Export suspension": "Suspension",
+  "Quota regime (from 16 Oct)": "Quota regime",
+  "Quota exports (resumption announced)": "Quota exports",
+};
 const yPrice = scaleLinear()
   .domain([20000, 60000])
   .range([MAIN_H - 8, 16]);
+
+function isSameWindow(a: [number, number], b: [number, number]): boolean {
+  return Math.abs(a[0] - b[0]) <= DAY && Math.abs(a[1] - b[1]) <= DAY;
+}
 
 function clampDomain([a, b]: [number, number]): [number, number] {
   let span = Math.min(FULL_SPAN, Math.max(MIN_SPAN, b - a));
@@ -78,40 +81,8 @@ function clampDomain([a, b]: [number, number]): [number, number] {
   return [s, s + span];
 }
 
-function DirectionChip({ s }: { s: Signal }) {
-  const up = s.direction === "Risk-up";
-  return (
-    <span
-      className={`shrink-0 px-1.5 py-0.5 text-[10px] font-semibold uppercase ${up ? "chip-risk" : "chip-neutral"}`}
-    >
-      {up ? "Risk-up ▲" : "Risk-down ▼"}
-    </span>
-  );
-}
-
-function SignalLine({ s }: { s: Signal }) {
-  return (
-    <li className="flex min-w-0 items-start gap-2 text-sm">
-      <DirectionChip s={s} />
-      <span className="min-w-0">
-        <span className="block">{s.title}</span>
-        <span className="block text-xs text-muted-foreground">
-          {s.date} · {s.kpi_impacted} ·{" "}
-          <a
-            href={s.source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-ice underline"
-          >
-            Open
-          </a>
-        </span>
-      </span>
-    </li>
-  );
-}
-
 export function Backtest() {
+  const { completeAction } = useWalkthrough();
   const wrapRef = useRef<HTMLDivElement>(null);
   const zoomRectRef = useRef<SVGRectElement>(null);
   const brushRef = useRef<SVGGElement>(null);
@@ -135,8 +106,24 @@ export function Backtest() {
   const baseX = useMemo(() => scaleUtc().domain(FULL).range([0, w]), [w]);
   const x = useMemo(() => scaleUtc().domain(domain).range([0, w]), [domain, w]);
   const list = useMemo(() => filterBacktestSignals(backtestSignals, filter), [filter]);
-  const fires = useMemo(() => triggerFireDates(backtestSignals), []);
   const rows = useMemo(() => leadRows(backtestSignals), []);
+  const noise = useMemo(() => signalNoiseCheck(backtestSignals), []);
+  const visibleSignalSelection = useMemo(
+    () => selectEventsInWindow(list, (s) => s.date, domain),
+    [list, domain],
+  );
+  const visibleSignals = visibleSignalSelection.items;
+  const indexedBreakingPoints = useMemo(
+    () => breakingPoints.map((bp, index) => ({ bp, index })),
+    [],
+  );
+  const visibleBreakingPointSelection = useMemo(
+    () => selectEventsInWindow(indexedBreakingPoints, ({ bp }) => bp.date, domain),
+    [indexedBreakingPoints, domain],
+  );
+  const visibleBreakingPoints = visibleBreakingPointSelection.items;
+  const omittedVisibleEvents =
+    visibleSignalSelection.omitted + visibleBreakingPointSelection.omitted;
   const visibleDays = (domain[1] - domain[0]) / DAY;
   const reduced =
     typeof window !== "undefined" &&
@@ -221,7 +208,7 @@ export function Backtest() {
     setReady(true);
   }, [w, baseX]);
 
-  // Restore from URL once ready
+  // Restore from URL once ready and keep in sync with browser history navigation.
   const restored = useRef(false);
   useEffect(() => {
     if (!ready || restored.current) return;
@@ -234,6 +221,22 @@ export function Backtest() {
     if (v.from && v.to) applyDomain([toMs(v.from), toMs(v.to)]);
   }, [ready, applyDomain]);
 
+  useEffect(() => {
+    if (!ready) return;
+    const syncFromHistory = () => {
+      const v = parseView(window.location.search);
+      if (v.bp !== null && breakingPoints[v.bp - 1]) {
+        setSelected(v.bp - 1);
+        setCursor(toMs(breakingPoints[v.bp - 1]!.date));
+      } else {
+        setSelected(null);
+      }
+      if (v.from && v.to) applyDomain([toMs(v.from), toMs(v.to)]);
+    };
+    window.addEventListener("popstate", syncFromHistory);
+    return () => window.removeEventListener("popstate", syncFromHistory);
+  }, [ready, applyDomain]);
+
   // Save to URL
   useEffect(() => {
     if (!restored.current) return;
@@ -242,6 +245,7 @@ export function Backtest() {
         toIso(domain[0]),
         toIso(domain[1]),
         selected === null ? null : selected + 1,
+        window.location.search,
       );
       window.history.replaceState(
         window.history.state,
@@ -275,9 +279,10 @@ export function Backtest() {
       const t = toMs(bp.date);
       setSelected(i);
       setCursor(t);
+      completeAction("timeline-explore");
       applyDomain([t - 60 * DAY, t + 30 * DAY], true);
     },
-    [applyDomain],
+    [applyDomain, completeAction],
   );
   const step = (dir: 1 | -1) => {
     if (selected === null) {
@@ -292,21 +297,24 @@ export function Backtest() {
   // Tour
   useEffect(() => {
     if (!playing) return;
-    const id = window.setInterval(() => {
-      setSelected((cur) => {
-        const next = cur === null ? 0 : cur + 1;
-        if (next >= breakingPoints.length) {
-          setPlaying(false);
-          return cur;
-        }
-        const t = toMs(breakingPoints[next]!.date);
-        setCursor(t);
-        applyDomain([t - 60 * DAY, t + 30 * DAY], true);
-        return next;
-      });
+    const id = window.setTimeout(() => {
+      const next = selected === null ? 0 : selected + 1;
+      if (next >= breakingPoints.length) {
+        setPlaying(false);
+        return;
+      }
+      const bp = breakingPoints[next];
+      if (!bp) {
+        setPlaying(false);
+        return;
+      }
+      const t = toMs(bp.date);
+      setSelected(next);
+      setCursor(t);
+      applyDomain([t - 60 * DAY, t + 30 * DAY], true);
     }, 4000);
-    return () => window.clearInterval(id);
-  }, [playing, applyDomain]);
+    return () => window.clearTimeout(id);
+  }, [playing, selected, applyDomain]);
   const togglePlay = () => {
     if (playing) {
       setPlaying(false);
@@ -375,12 +383,14 @@ export function Backtest() {
   };
 
   // Readouts
-  const near = signalsNear(list, cursor);
+  const near = capEvents(signalsNear(list, cursor), 4);
   const price = priceAt(cursor);
   const shownBp =
     selected !== null ? (breakingPoints[selected] ?? null) : lastBreakingPointBefore(cursor);
   const shownIdx = shownBp ? breakingPoints.indexOf(shownBp) : -1;
   const stats = shownBp ? breakingPointStats(shownBp, list) : null;
+  const lastQuote = priceSeries[priceSeries.length - 1] ?? null;
+  const afterLastQuote = shownBp !== null && lastQuote !== null && shownBp.date > lastQuote.date;
   const pricePath =
     line<{ date: string; value: number }>()
       .x((p) => x(toMs(p.date)))
@@ -392,39 +402,63 @@ export function Backtest() {
     line<{ date: string; value: number }>()
       .x((p) => baseX(toMs(p.date)))
       .y((p) => ovY(p.value))(priceSeries) ?? "";
-  const inView = (t: number) => t >= domain[0] && t <= domain[1];
   const cx = x(cursor);
   const sliderDays = Math.round(FULL_SPAN / DAY);
 
   return (
-    <div className="min-w-0 bg-card p-4 text-card-foreground sm:p-5">
-      <h2 className="font-display text-2xl text-foreground">Backtest</h2>
-      <p className="mt-2 text-sm text-muted-foreground">Data as of 29 January 2026</p>
+    <div data-tour="backtest-timeline" className="min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="font-display text-2xl tracking-[-0.015em] text-foreground">
+            Retrospective case timeline
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Quoted cobalt price points alongside breaking points and prior same-KPI signals.
+          </p>
+        </div>
+        <p className="font-mono text-xs tabular-nums text-muted-foreground">
+          Data as of 29 January 2026
+        </p>
+      </div>
 
       <div
         role="note"
-        className="mt-4 border border-status-yellow/40 bg-status-yellow/10 p-3 text-xs leading-relaxed text-foreground"
+        className="mt-4 border border-border border-l-2 border-l-lift bg-muted/50 px-4 py-3 text-xs leading-relaxed text-foreground"
       >
-        <span className="font-semibold">Data honesty:</span> the price series behind this chart is 5
-        quoted reference points with linear interpolation between quotes (marked{" "}
-        <span className="font-mono">est.</span>), not a licensed tick series. Replace{" "}
-        <span className="font-mono">priceSeries</span> in{" "}
-        <span className="font-mono">src/data/backtest.ts</span> with a licensed weekly price series
-        before any quantitative reliance on the interpolated values.
+        <p className="max-w-[70ch]">
+          <span className="font-semibold">Data &amp; method honesty:</span> the price series behind
+          this chart uses 5 quoted reference points with linear interpolation between quotes (marked{" "}
+          <span className="font-mono">est.</span>), not a licensed tick series. Lead-time rows are
+          exploratory same-KPI retrospective associations (60-day lookbacks, with signals designated
+          as breaking points excluded), not out-of-sample precision or predictive validation.
+          Scenario trigger marks are omitted because the signals lack numeric, period-aligned
+          observations. Replace the five-point series with a licensed weekly price series before
+          quantitative reliance.
+        </p>
       </div>
 
       <div className="mt-4 max-w-full overflow-x-auto">
         <div className="flex w-max gap-2 pb-1">
-          {VIEWS.map((v) => (
-            <Button
-              key={v.label}
-              size="sm"
-              variant="outline"
-              onClick={() => applyDomain(v.d, true)}
-            >
-              {v.label}
-            </Button>
-          ))}
+          {VIEWS.map((v) => {
+            const active = isSameWindow(domain, v.d);
+            return (
+              <Button
+                key={v.label}
+                size="sm"
+                variant="outline"
+                aria-pressed={active}
+                className={
+                  active ? "border-lift bg-accent text-foreground hover:bg-accent" : undefined
+                }
+                onClick={() => {
+                  completeAction("timeline-explore");
+                  applyDomain(v.d, true);
+                }}
+              >
+                {v.label}
+              </Button>
+            );
+          })}
           <span className="mx-1 w-px self-stretch bg-border" aria-hidden="true" />
           {FILTERS.map((f) => (
             <Button
@@ -472,11 +506,19 @@ export function Backtest() {
         </div>
       </div>
 
+      {omittedVisibleEvents > 0 && (
+        <p role="status" className="mt-3 border border-lift p-3 text-xs text-muted-foreground">
+          Display cap {TIMELINE_EVENT_CAP}: {visibleSignalSelection.omitted} signals and{" "}
+          {visibleBreakingPointSelection.omitted} breaking points are omitted from this window. Zoom
+          or filter to reveal later events.
+        </p>
+      )}
+
       <div
         ref={wrapRef}
         tabIndex={0}
-        role="application"
-        aria-label="Backtest price chart, zoomable. Click or focus, then scroll or pinch to zoom, drag to pan. Keys: Left and Right arrows move the cursor one day, Shift with arrows one week, plus and minus zoom around the cursor, 0 resets, Page Up and Page Down or [ and ] jump between breaking points."
+        role="group"
+        aria-label="Retrospective price chart controls. Click or focus, then scroll or pinch to zoom, drag to pan. Keys: Left and Right arrows move the cursor one day, Shift with arrows one week, plus and minus zoom around the cursor, 0 resets, Page Up and Page Down or [ and ] jump between breaking points."
         onKeyDown={onKey}
         onFocus={() => {
           focused.current = true;
@@ -489,17 +531,13 @@ export function Backtest() {
       >
         {w > 0 && (
           <>
-            <div className="relative h-9" style={{ marginLeft: M.l, width: w }}>
-              {breakingPoints.map((bp, i) => {
+            <div className="relative h-9 max-sm:hidden" style={{ marginLeft: M.l, width: w }}>
+              {visibleBreakingPoints.map(({ bp, index: i }, visibleIndex) => {
                 const t = toMs(bp.date);
-                if (!inView(t)) return null;
                 const sel = selected === i;
-                const next = breakingPoints
-                  .slice(i + 1)
-                  .map((n) => toMs(n.date))
-                  .find(inView);
-                const room = next === undefined ? w - x(t) : x(next) - x(t);
-                const showLabel = visibleDays < 200 && room > 40 + bp.shortLabel.length * 6.5;
+                const next = visibleBreakingPoints[visibleIndex + 1]?.bp;
+                const room = next ? x(toMs(next.date)) - x(t) : w - x(t);
+                const showLabel = shouldShowEventLabel(bp.shortLabel, visibleDays, room);
                 return (
                   <div
                     key={bp.id}
@@ -511,8 +549,7 @@ export function Backtest() {
                       aria-label={`Breaking point ${i + 1}: ${bp.shortLabel}, ${fmtDate(t)}`}
                       aria-pressed={sel}
                       onClick={() => goBp(i)}
-                      style={{ borderRadius: "50%" }}
-                      className={`grid h-8 w-8 shrink-0 place-items-center border-2 border-ice font-mono text-xs font-semibold ${sel ? "bg-ice text-card" : "bg-card text-ice"}`}
+                      className={`grid h-8 w-8 shrink-0 place-items-center border-2 border-lift font-mono text-xs font-semibold ${sel ? "bg-lift text-ink" : "bg-card text-lift"}`}
                     >
                       {i + 1}
                     </button>
@@ -522,6 +559,29 @@ export function Backtest() {
                       </span>
                     )}
                   </div>
+                );
+              })}
+            </div>
+            <div
+              role="group"
+              className="mt-2 flex gap-2 overflow-x-auto pb-2 sm:hidden"
+              aria-label="Breaking point controls"
+            >
+              {visibleBreakingPoints.map(({ bp, index: i }) => {
+                const t = toMs(bp.date);
+                const sel = selected === i;
+                return (
+                  <button
+                    key={bp.id}
+                    type="button"
+                    aria-label={`Breaking point ${i + 1}: ${bp.shortLabel}, ${fmtDate(t)}`}
+                    aria-pressed={sel}
+                    onClick={() => goBp(i)}
+                    className={`flex h-8 flex-none items-center gap-2 whitespace-nowrap border-2 border-lift px-2 text-xs font-semibold ${sel ? "bg-lift text-ink" : "bg-card text-lift"}`}
+                  >
+                    <span className="font-mono">{i + 1}</span>
+                    <span>{bp.shortLabel}</span>
+                  </button>
                 );
               })}
             </div>
@@ -544,24 +604,32 @@ export function Backtest() {
                   {regimes.map((r, i) => {
                     const a = Math.max(0, x(toMs(r.from)));
                     const b = Math.min(w, x(toMs(r.to)));
+                    const spanPx = b - a;
+                    const shortLabel = REGIME_SHORT_LABELS[r.label] ?? r.label;
+                    const regimeLabel =
+                      spanPx >= r.label.length * 6.4 + 12
+                        ? r.label
+                        : spanPx >= shortLabel.length * 6.4 + 12
+                          ? shortLabel
+                          : null;
                     return (
                       <g key={r.label}>
                         <rect
                           x={a}
-                          width={Math.max(0, b - a)}
+                          width={Math.max(0, spanPx)}
                           height={MAIN_H}
                           fill="var(--foreground)"
                           opacity={i % 2 ? 0.08 : 0.04}
                         />
-                        {b - a > 70 && (
+                        {regimeLabel && (
                           <text
                             x={a + 6}
-                            y={12}
+                            y={13}
                             fill="var(--muted-foreground)"
                             fontSize={10}
-                            className="uppercase tracking-widest"
+                            className="font-mono"
                           >
-                            {r.label}
+                            {regimeLabel}
                           </text>
                         )}
                       </g>
@@ -570,39 +638,18 @@ export function Backtest() {
                 </g>
                 <g
                   ref={yAxisRef}
-                  className="text-muted-foreground [&_.domain]:hidden [&_line]:opacity-20"
+                  className="font-mono text-muted-foreground [&_.domain]:hidden [&_line]:opacity-20"
                   fontSize={10}
                 />
                 <g clipPath="url(#bt-clip-main)">
-                  {fires.map((f) => (
-                    <g key={f.stage}>
-                      <line
-                        x1={x(toMs(f.date))}
-                        x2={x(toMs(f.date))}
-                        y1={0}
-                        y2={MAIN_H}
-                        stroke="var(--corridor-ice)"
-                        strokeDasharray="5 4"
-                        strokeWidth={1.5}
-                      />
-                      <text
-                        x={x(toMs(f.date)) + 4}
-                        y={MAIN_H - 10}
-                        fill="var(--corridor-ice)"
-                        fontSize={10}
-                      >
-                        {stageLabel(f.stage)} trigger
-                      </text>
-                    </g>
-                  ))}
-                  {breakingPoints.map((bp, i) => (
+                  {visibleBreakingPoints.map(({ bp, index: i }) => (
                     <line
                       key={bp.id}
                       x1={x(toMs(bp.date))}
                       x2={x(toMs(bp.date))}
                       y1={0}
                       y2={MAIN_H}
-                      stroke="var(--corridor-ice)"
+                      stroke="var(--brand-lift)"
                       strokeWidth={selected === i ? 3 : 1.5}
                     />
                   ))}
@@ -632,7 +679,11 @@ export function Backtest() {
                     stroke="var(--foreground)"
                     strokeWidth={1}
                   />
-                  <g transform={`translate(${Math.min(Math.max(cx, 44), w - 44)},34)`}>
+                  <g
+                    transform={`translate(${
+                      cx > w - 102 ? Math.max(44, cx - 50) : Math.min(w - 44, cx + 50)
+                    },36)`}
+                  >
                     <rect
                       x={-44}
                       y={-10}
@@ -663,40 +714,70 @@ export function Backtest() {
                 <g
                   ref={xAxisRef}
                   transform={`translate(0,${MAIN_H})`}
-                  className="text-muted-foreground"
+                  className="font-mono text-muted-foreground"
                   fontSize={10}
                 />
                 <g transform={`translate(0,${MAIN_H + AXIS_H})`}>
                   <g clipPath="url(#bt-clip-sig)">
                     <line x1={0} x2={w} y1={SIG_H / 2} y2={SIG_H / 2} stroke="var(--border)" />
-                    {list.map((s, i) => {
+                    {visibleSignals.map((s) => {
                       const t = toMs(s.date);
                       const h = s.confidence === "High" ? 18 : 9;
                       const up = s.direction === "Risk-up";
                       return (
                         <line
-                          key={i}
+                          key={s.id}
                           x1={x(t)}
                           x2={x(t)}
                           y1={SIG_H / 2}
                           y2={SIG_H / 2 + (up ? -h : h)}
-                          stroke={up ? "var(--status-red)" : "var(--corridor-ice)"}
+                          stroke={up ? "var(--brand-lift)" : "var(--brand-secondary)"}
                           strokeWidth={2}
                         />
                       );
                     })}
-                    {breakingPoints.map((bp, i) => (
+                    {visibleBreakingPoints.map(({ bp, index: i }) => (
                       <line
                         key={bp.id}
                         x1={x(toMs(bp.date))}
                         x2={x(toMs(bp.date))}
                         y1={0}
                         y2={SIG_H}
-                        stroke="var(--corridor-ice)"
+                        stroke="var(--brand-lift)"
                         strokeWidth={selected === i ? 3 : 1.5}
                         opacity={0.6}
                       />
                     ))}
+                    {visibleSignalSelection.omitted > 0 &&
+                      visibleSignals.length > 0 &&
+                      (() => {
+                        const lastSignal = visibleSignals[visibleSignals.length - 1]!;
+                        const cutX = Math.min(w - 4, x(toMs(lastSignal.date)) + 6);
+                        const labelFitsRight = w - cutX >= 145;
+                        return (
+                          <g>
+                            <line
+                              x1={cutX}
+                              x2={cutX}
+                              y1={0}
+                              y2={SIG_H}
+                              stroke="var(--brand-lift)"
+                              strokeDasharray="3 3"
+                              opacity={0.75}
+                            />
+                            <text
+                              x={labelFitsRight ? cutX + 8 : cutX - 8}
+                              y={11}
+                              textAnchor={labelFitsRight ? "start" : "end"}
+                              fill="var(--muted-foreground)"
+                              fontSize={9}
+                              fontFamily="var(--font-mono)"
+                            >
+                              {`+${visibleSignalSelection.omitted} omitted — zoom in`}
+                            </text>
+                          </g>
+                        );
+                      })()}
                     <line x1={cx} x2={cx} y1={0} y2={SIG_H} stroke="var(--foreground)" />
                   </g>
                   <text x={-6} y={12} textAnchor="end" fill="var(--muted-foreground)" fontSize={9}>
@@ -721,7 +802,7 @@ export function Backtest() {
                       x2={baseX(toMs(bp.date))}
                       y1={0}
                       y2={OV_H}
-                      stroke="var(--corridor-ice)"
+                      stroke="var(--brand-lift)"
                       opacity={0.7}
                     />
                   ))}
@@ -734,7 +815,7 @@ export function Backtest() {
                   />
                   <g
                     ref={brushRef}
-                    className="[&_.selection]:fill-[var(--corridor-ice)] [&_.selection]:opacity-25 [&_.selection]:stroke-[var(--corridor-ice)]"
+                    className="[&_.selection]:fill-[var(--brand-lift)] [&_.selection]:opacity-25 [&_.selection]:stroke-[var(--brand-lift)]"
                   />
                 </g>
               </g>
@@ -759,7 +840,7 @@ export function Backtest() {
           setSelected(null);
           moveCursor(FULL[0] + Number(e.target.value) * DAY);
         }}
-        className="mt-1 w-full accent-[var(--corridor-ice)]"
+        className="mt-1 w-full accent-[var(--brand-lift)]"
       />
 
       <ul
@@ -768,32 +849,24 @@ export function Backtest() {
       >
         <li className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-4 bg-foreground/10" aria-hidden="true" />
-          Regime bands (Exports open, Export suspension, Quota exports)
+          Regime bands (labels shown on the chart)
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="inline-block h-3 w-0.5 bg-status-red" aria-hidden="true" />
+          <span className="inline-block h-3 w-0.5 bg-lift" aria-hidden="true" />
           Risk-up signal (above line; taller = high confidence)
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="inline-block h-3 w-0.5 bg-ice" aria-hidden="true" />
+          <span className="inline-block h-3 w-0.5 bg-brand-secondary" aria-hidden="true" />
           Risk-down signal (below line)
         </li>
         <li className="flex items-center gap-1.5">
           <span
-            style={{ borderRadius: "50%" }}
-            className="inline-grid h-4 w-4 place-items-center border border-ice text-[9px] text-ice"
+            className="inline-grid h-4 w-4 place-items-center border border-lift text-[9px] text-lift"
             aria-hidden="true"
           >
             n
           </span>
           Breaking point
-        </li>
-        <li className="flex items-center gap-1.5">
-          <span
-            className="inline-block h-0 w-4 border-t border-dashed border-ice"
-            aria-hidden="true"
-          />
-          Trigger would have fired
         </li>
         <li className="flex items-center gap-1.5">
           <span
@@ -804,190 +877,24 @@ export function Backtest() {
         </li>
       </ul>
       <p className="mt-2 text-xs text-muted-foreground">
-        Price source: Quoted points from case signals; prices between them are interpolated.
+        Price source: 5 quoted points from case signals; prices between them are interpolated
+        (est.). Two points lack source references.
       </p>
 
-      <div aria-live="polite" className="mt-5 grid gap-4 min-[560px]:grid-cols-2">
-        <section className="min-w-0 border border-border p-4">
-          <h3 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            At the cursor
-          </h3>
-          <p className="mt-2 font-display text-lg">{fmtDate(cursor)}</p>
-          <p className="text-sm text-muted-foreground">
-            {regimeAt(cursor) ?? "Outside regime data"}
-          </p>
-          <p className="mt-1 text-sm">
-            {price.value === null ? (
-              <span className="text-muted-foreground">Price: outside quoted range</span>
-            ) : (
-              <>
-                Price: {fmtPrice(price.value)}
-                {price.kind === "est" && <span className="text-muted-foreground"> est.</span>}
-              </>
-            )}
-          </p>
-          <ul className="mt-3 space-y-2">
-            {near.slice(0, 4).map((s, i) => (
-              <SignalLine key={i} s={s} />
-            ))}
-          </ul>
-          {near.length === 0 && (
-            <p className="mt-3 text-sm text-muted-foreground">No signals within ±3 days.</p>
-          )}
-          {near.length > 4 && (
-            <p className="mt-2 text-xs text-muted-foreground">+{near.length - 4} more</p>
-          )}
-        </section>
-        <section className="min-w-0 border border-border p-4">
-          {shownBp && stats ? (
-            <>
-              <h3 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                Breaking point {shownIdx + 1} of {breakingPoints.length}
-              </h3>
-              <p className="mt-2 font-display text-lg">{fmtDate(toMs(shownBp.date))}</p>
-              {selected === null && (
-                <p className="text-xs text-muted-foreground">
-                  {daysBetween(shownBp.date, toIso(cursor))} days since
-                </p>
-              )}
-              <p className="mt-1 text-sm">{stats.signal?.title ?? shownBp.shortLabel}</p>
-              {stats.signal && (
-                <a
-                  href={stats.signal.source_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-ice underline"
-                >
-                  Open source
-                </a>
-              )}
-              <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
-                <div>
-                  <dt className="text-xs text-muted-foreground">Risk-up, 30 days before</dt>
-                  <dd className="font-mono">
-                    {stats.riskUp}{" "}
-                    <span className="text-xs text-muted-foreground">({stats.highRiskUp} high)</span>
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">Price at event</dt>
-                  <dd className="font-mono">
-                    {stats.price === null ? (
-                      <span className="text-muted-foreground">n/a</span>
-                    ) : (
-                      <>
-                        {fmtPrice(stats.price)}{" "}
-                        <span className="text-xs text-muted-foreground">est.</span>
-                      </>
-                    )}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">Change 90 days later</dt>
-                  <dd className="font-mono">
-                    {stats.change90 === null ? (
-                      <span className="text-muted-foreground">n/a</span>
-                    ) : (
-                      <>
-                        {stats.change90 > 0 ? "+" : ""}
-                        {stats.change90}%{" "}
-                        <span className="text-xs text-muted-foreground">est.</span>
-                      </>
-                    )}
-                  </dd>
-                </div>
-              </dl>
-              <h4 className="mt-4 text-xs font-semibold">The warning signs</h4>
-              {stats.warnings.length === 0 ? (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  No high-confidence risk-up signals in the 30 days before.
-                </p>
-              ) : (
-                <ul className="mt-2 space-y-2">
-                  {stats.warnings.map((s, i) => (
-                    <SignalLine key={i} s={s} />
-                  ))}
-                </ul>
-              )}
-            </>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              No breaking point before the cursor yet.
-            </p>
-          )}
-        </section>
-      </div>
+      <BacktestReadouts
+        playing={playing}
+        cursor={cursor}
+        price={price}
+        near={near}
+        selected={selected}
+        shownBp={shownBp}
+        shownIdx={shownIdx}
+        stats={stats}
+        lastQuote={lastQuote}
+        afterLastQuote={afterLastQuote}
+      />
 
-      <p className="mt-6 text-sm font-medium text-foreground">{leadSummary(rows)}</p>
-      <div className="mt-3 max-w-full overflow-x-auto">
-        <Table className="min-w-[720px]">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Event</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>First risk-up warning (60 days before)</TableHead>
-              <TableHead>Lead time</TableHead>
-              <TableHead>Price change 90 days after</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((r) => {
-              const isSel =
-                r.kind === "breaking" && selected !== null && breakingPoints[selected]?.id === r.id;
-              const pick = () => {
-                if (r.kind === "breaking") goBp(breakingPoints.findIndex((b) => b.id === r.id));
-                else {
-                  const t = toMs(r.date);
-                  setSelected(null);
-                  setCursor(t);
-                  applyDomain([t - 60 * DAY, t + 30 * DAY], true);
-                }
-              };
-              return (
-                <TableRow
-                  key={r.id}
-                  tabIndex={0}
-                  aria-selected={isSel}
-                  onClick={pick}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      pick();
-                    }
-                  }}
-                  className={`cursor-pointer ${isSel ? "bg-primary" : ""}`}
-                >
-                  <TableCell>{r.label}</TableCell>
-                  <TableCell className="font-mono text-xs">{r.date}</TableCell>
-                  <TableCell className="whitespace-normal text-xs">
-                    {r.firstWarning ? (
-                      <>
-                        {r.firstWarning.date} · {r.firstWarning.title}
-                      </>
-                    ) : (
-                      <span className="text-muted-foreground">None</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {r.leadDays === null ? (
-                      <span className="text-muted-foreground">No early warning</span>
-                    ) : (
-                      `${r.leadDays} days`
-                    )}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs">
-                    {r.change90 === null ? (
-                      <span className="text-muted-foreground">n/a</span>
-                    ) : (
-                      `${r.change90 > 0 ? "+" : ""}${r.change90}% est.`
-                    )}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </div>
+      <BacktestLeadTable rows={rows} noise={noise} selected={selected} onSelectBp={goBp} />
     </div>
   );
 }

@@ -1,19 +1,25 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useLocation } from "@tanstack/react-router";
 import { PresentationShell } from "./PresentationShell";
-import { isDemoLocation } from "@/lib/tabHash";
+import { isDashboardLocation } from "@/lib/tabHash";
 
-// The dashboard is the default at /; the scripted presentation shows only for #demo.
+// The guided demo is the default at / and #demo; explicit dashboard hashes/queries open the dashboard directly.
 export function PresentationEntry({ children }: { children: ReactNode }) {
-  const [showDashboard, setShowDashboard] = useState(true);
+  const location = useLocation();
+  // searchStr matches SSR and client; hash is applied after hydration to avoid SSR mismatch.
+  const [showDashboard, setShowDashboard] = useState(() =>
+    isDashboardLocation("", location.searchStr),
+  );
 
   useEffect(() => {
-    const syncHash = () => setShowDashboard(!isDemoLocation(window.location.hash));
-    syncHash();
-    window.addEventListener("hashchange", syncHash);
-    window.addEventListener("popstate", syncHash);
+    const syncLocation = () =>
+      setShowDashboard(isDashboardLocation(window.location.hash, window.location.search));
+    syncLocation();
+    window.addEventListener("hashchange", syncLocation);
+    window.addEventListener("popstate", syncLocation);
     return () => {
-      window.removeEventListener("hashchange", syncHash);
-      window.removeEventListener("popstate", syncHash);
+      window.removeEventListener("hashchange", syncLocation);
+      window.removeEventListener("popstate", syncLocation);
     };
   }, []);
 
