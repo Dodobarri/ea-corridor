@@ -4,6 +4,8 @@
 
 # EA-Corridor
 
+**Live:** [https://ea-corridor.barcaedoardo.workers.dev](https://ea-corridor.barcaedoardo.workers.dev)
+
 Source-linked decision support for cobalt sourcing review under the DRC ARECOMS export quota regime
 (96,600 t total for 2026: 87,000 t base plus 9,600 t strategic reserve; 92 public-source signals as
 of 29 January 2026).
@@ -55,8 +57,14 @@ npm run test:e2e   # Playwright E2E suite against preview
 ## Deployment
 
 Cloudflare Worker configuration lives in `cloudflare.config.ts` (Worker name: `ea-corridor`,
-entrypoint: `src/server.ts`). Build and deploy with `npm run deploy` (or `npm run build` followed
-by `npx cf deploy --prebuilt`). Run `npm run cf-typegen` to regenerate Worker runtime types.
+entrypoint: `src/server.ts`), deployed live to
+[https://ea-corridor.barcaedoardo.workers.dev](https://ea-corridor.barcaedoardo.workers.dev).
+
+- **Automated (production):** `.github/workflows/deploy.yml` deploys on `main` after `CI` succeeds
+  (or manually via `workflow_dispatch`). Add repository secrets `CLOUDFLARE_API_TOKEN` and
+  `CLOUDFLARE_ACCOUNT_ID` in GitHub Settings → Secrets and variables → Actions.
+- **Manual:** Build and deploy locally with `npm run deploy` (`npm run build && cf deploy --prebuilt`).
+  Run `npm run cf-typegen` to regenerate Worker runtime types.
 
 ## Scope & limits
 
