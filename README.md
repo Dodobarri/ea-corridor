@@ -60,9 +60,8 @@ Cloudflare Worker configuration lives in `cloudflare.config.ts` (Worker name: `e
 entrypoint: `src/server.ts`), deployed live to
 [https://ea-corridor.barcaedoardo.workers.dev](https://ea-corridor.barcaedoardo.workers.dev).
 
-- **Automated (production):** `.github/workflows/deploy.yml` deploys on `main` after `CI` succeeds
-  (or manually via `workflow_dispatch`). Add repository secrets `CLOUDFLARE_API_TOKEN` and
-  `CLOUDFLARE_ACCOUNT_ID` in GitHub Settings → Secrets and variables → Actions.
+- **Automated (production):** Cloudflare Workers Builds deploys automatically on pushes to
+  `main` from `Dodobarri/ea-corridor` (`npm run build` → `npx cf deploy --prebuilt --force`).
 - **Manual:** Build and deploy locally with `npm run deploy` (`npm run build && cf deploy --prebuilt`).
   Run `npm run cf-typegen` to regenerate Worker runtime types.
 
